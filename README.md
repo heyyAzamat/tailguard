@@ -60,13 +60,16 @@ More detail: [`worker/README.md`](worker/README.md).
 - **`.skr` domains** (`@solana-mobile/skr-domain`) — shown instead of raw addresses.
 - Native Android only: push channels, home-screen widget, camera scanner.
 
-## Try it
+## Try it (2 minutes, works with an empty Fake Wallet)
 
-1. Install the APK from the [GitHub Release](https://github.com/heyyAzamat/tailguard/releases/latest) on an Android device or emulator.
-2. Install a wallet (for testing: [Fake Wallet](https://github.com/solana-mobile/mobile-wallet-adapter/tree/main/android/fakewallet)).
-3. **Connect wallet & sign in** → approve Sign-In With Solana in the wallet.
-4. Empty wallet? On the welcome screen tap **Try sample: Memecoin degen** (watch mode, real mainnet holdings), or paste any address / token in **Scan**.
-5. Want to see a scam caught? Scan `8Yt8jQvS9gdHzBDjB3CvYNhze8vaTuJoPgtmWiUJoUSD` (a fake "USDT").
+1. Install the APK from the [GitHub Release](https://github.com/heyyAzamat/tailguard/releases/latest) on an Android 8+ device or emulator, plus a wallet (for testing: [Fake Wallet](https://github.com/solana-mobile/mobile-wallet-adapter/tree/main/android/fakewallet)).
+2. **Connect wallet & sign in** → approve Sign-In With Solana in the wallet (no transaction, no fee). Allow notifications.
+3. Empty portfolio? Tap **Watch sample wallet**: real mainnet holdings with TailGuard Scores. Open any token for the score breakdown, chart and holders.
+4. **Guards** tab → **Test alert**. A rug alert arrives as a push notification. Tap it: the exit screen shows the Jupiter route checked against the CoinGecko price (a preview, since the wallet holds nothing).
+5. **Scan** → paste `8Yt8jQvS9gdHzBDjB3CvYNhze8vaTuJoPgtmWiUJoUSD`: a fake "USDT" spelled with Armenian and Greek letters, caught as a copycat.
+6. Any token screen → **Guard** → pick a signal → **Set guard**. Guards are checked server-side (every 5 min on Free, every minute on Pro) and fire real push alerts.
+
+Website, privacy policy and terms: <https://tailguard.tailguard-worker.workers.dev>
 
 ## Architecture
 
