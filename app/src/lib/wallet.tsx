@@ -35,12 +35,30 @@ const txDecoder = getTransactionDecoder()
  * wallet-ui's convertSignInResult runs MWA's base64 *strings* through TextEncoder, so we get the UTF-8 bytes of the
  * base64 text instead of the raw bytes. Undo that: if the bytes decode to base64 text, pass that text through.
  */
-function mwaBytesToBase64(v: Uint8Array | ArrayLike<number>, rawLen?: number): string {
+/** Raw bytes of an MWA field that wallet-ui may have handed us as UTF-8 bytes of base64 text. */
+function mwaRawBytes(v: Uint8Array | ArrayLike<number>, rawLen?: number): Uint8Array {
   const bytes = new Uint8Array(v as ArrayLike<number>)
-  if (rawLen && bytes.length === rawLen) return fromUint8Array(bytes)
-  const text = new TextDecoder().decode(bytes)
-  if (/^[A-Za-z0-9+/=_-]+$/.test(text)) return text
-  return fromUint8Array(bytes)
+  if (rawLen && bytes.length === rawLen) return bytes
+  const text = new TextDecoder().decode(bytes).trim()
+  if (text.length > 0 && /^[A-Za-z0-9+/=_-]+$/.test(text)) {
+    try {
+      return new Uint8Array(b64.encode(text.replace(/-/g, '+').replace(/_/g, '/')))
+    } catch {
+      // not base64 after all
+    }
+  }
+  return bytes
+}
+
+/**
+ * SIWS signature → exactly 64 bytes. Some wallets (incl. Fake Wallet) return signMessages-style output,
+ * i.e. signedMessage || signature, in the signature field; take the trailing 64 bytes in that case.
+ */
+function siwsSignature(sigField: Uint8Array | ArrayLike<number>, _message: Uint8Array): Uint8Array {
+  const sig = mwaRawBytes(sigField, 64)
+  if (sig.length === 64) return sig
+  if (sig.length > 64) return sig.slice(sig.length - 64)
+  return sig
 }
 
 function siwsInput(n: NonceResponse, address?: string) {
@@ -118,11 +136,11 @@ export function TailWalletProvider({ children }: { children: ReactNode }) {
         return { address: r.address, signedMessage: fromUint8Array(r.signedMessage), signature: fromUint8Array(r.signature) }
       }
       const r = await mwa.signIn(siwsInput(n, mwa.account?.address.toString()))
-      console.log('[TG-DEBUG] sig', typeof r.signature, (r.signature as Uint8Array)?.length, Object.prototype.toString.call(r.signature), 'msg', (r.signedMessage as Uint8Array)?.length, String(new TextDecoder().decode(new Uint8Array(r.signature as Uint8Array))).slice(0, 100))
+      const msg = mwaRawBytes(r.signedMessage)
       return {
         address: r.account.address.toString(),
-        signedMessage: mwaBytesToBase64(r.signedMessage),
-        signature: mwaBytesToBase64(r.signature, 64),
+        signedMessage: fromUint8Array(msg),
+        signature: fromUint8Array(siwsSignature(r.signature, msg)),
       }
     },
     [isSeeker, mwa, seekerAddress],

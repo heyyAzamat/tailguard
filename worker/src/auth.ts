@@ -42,7 +42,16 @@ export async function verifySignIn(env: Env, body: Partial<VerifyRequest>, now =
   } catch {
     throw badRequest('signedMessage must be base64')
   }
-  const sig = decodeSignature(signature)
+  let sig = decodeSignature(signature)
+  if (!sig) {
+    // Some MWA wallets (e.g. Fake Wallet) return signMessages-style output: message || signature.
+    try {
+      const raw = base64Decode(signature)
+      if (raw.length === messageBytes.length + 64 && messageBytes.every((b, i) => raw[i] === b)) sig = raw.slice(-64)
+    } catch {
+      // fall through to the error below
+    }
+  }
   if (!sig) throw badRequest('signature must be a 64-byte ed25519 signature')
 
   const valid = await verifyEd25519(base58Decode(address), messageBytes, sig)

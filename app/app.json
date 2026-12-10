@@ -11,6 +11,7 @@
         "android.permission.SYSTEM_ALERT_WINDOW"
       ],
       "package": "xyz.tailguard.app",
+      "googleServicesFile": "./google-services.json",
       "predictiveBackGestureEnabled": false,
       "versionCode": 1,
       "permissions": [
@@ -103,8 +104,14 @@
     "description": "Pocket bodyguard for long-tail Solana tokens",
     "extra": {
       "eas": {
-        "projectId": ""
+        "projectId": "22131263-1888-4e1e-8998-dbddf90379bc"
+      },
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
       }
-    }
+    },
+    "owner": "heyy_azamat"
   }
 }
