@@ -27,7 +27,7 @@ export type Source = 'coingecko' | 'geckoterminal' | 'jupiter' | 'solana'
 export type NonceRequest = { address?: string }
 export type NonceResponse = {
   nonce: string // single use, 10 min TTL
-  domain: string // e.g. "tailguard.app" — app must put this into SIWS input
+  domain: string // e.g. "tailguard.tailguard-worker.workers.dev" — app must put this into SIWS input
   statement: string
   uri: string
   issuedAt: string // ISO

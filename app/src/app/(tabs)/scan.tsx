@@ -171,7 +171,7 @@ export default function Scan() {
                 {usd(r.portfolio.totalValueUsd)} · {r.portfolio.holdings.length} tokens · {r.portfolio.redCount} high-risk
               </Muted>
               {r.portfolio.holdings.slice(0, 5).map((h) => (
-                <Row key={h.mint} className="justify-between">
+                <Row key={`${h.mint}:${h.isNative ? 'native' : 'spl'}`} className="justify-between">
                   <Row className="gap-2">
                     <Text className="text-tg-text">{h.symbol}</Text>
                     <RiskBadge score={h.score} />

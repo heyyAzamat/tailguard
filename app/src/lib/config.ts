@@ -2,7 +2,7 @@
 export const API_URL = (process.env.EXPO_PUBLIC_API_URL ?? 'http://10.0.2.2:8787').replace(/\/$/, '')
 
 /** Public https site of the app (MWA / Seeker Connect identity must be https). */
-export const APP_URL = process.env.EXPO_PUBLIC_APP_URL ?? 'https://tailguard.pages.dev'
+export const APP_URL = process.env.EXPO_PUBLIC_APP_URL ?? 'https://tailguard.tailguard-worker.workers.dev'
 
 export const APP_IDENTITY = { name: 'TailGuard', uri: APP_URL, icon: 'icon.png' } as const
 

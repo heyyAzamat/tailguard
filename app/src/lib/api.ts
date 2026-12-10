@@ -39,6 +39,9 @@ export class ApiRequestError extends Error {
   }
 }
 
+/** Backoff (ms) between retries of a request that failed before reaching the server. */
+const NETWORK_RETRIES = [300, 800, 1500]
+
 type Opts = { method?: 'GET' | 'POST' | 'PATCH' | 'DELETE'; body?: unknown; auth?: boolean; signal?: AbortSignal }
 
 async function request<T>(path: string, { method = 'GET', body, auth = false, signal }: Opts = {}): Promise<T> {
@@ -48,23 +51,31 @@ async function request<T>(path: string, { method = 'GET', body, auth = false, si
   if (session) headers.Authorization = `Bearer ${session.token}`
   else if (auth) throw new ApiRequestError('Sign in first', 401, 'unauthorized')
 
-  let res: Response
-  try {
-    res = await fetch(`${API_URL}${path}`, {
-      method,
-      headers,
-      body: body === undefined ? undefined : JSON.stringify(body),
-      signal,
-    })
-  } catch {
-    throw new ApiRequestError('No connection to TailGuard server', 0, 'network')
+  // Right after a wallet hand-off Android can still treat the app as backgrounded and fail DNS for a moment
+  // (UnknownHostException), so a request that never reached the server is retried a few times.
+  let res: Response | undefined
+  for (let attempt = 0; ; attempt++) {
+    try {
+      res = await fetch(`${API_URL}${path}`, {
+        method,
+        headers,
+        body: body === undefined ? undefined : JSON.stringify(body),
+        signal,
+      })
+      break
+    } catch {
+      if (signal?.aborted || attempt >= NETWORK_RETRIES.length) {
+        throw new ApiRequestError('No connection to TailGuard server', 0, 'network')
+      }
+      await new Promise((r) => setTimeout(r, NETWORK_RETRIES[attempt]))
+    }
   }
-  const text = await res.text()
+  const text = await res!.text()
   const json = text ? JSON.parse(text) : null
-  if (!res.ok) {
+  if (!res!.ok) {
     const err = json as ApiError | null
-    if (res.status === 401) store.setSession(null)
-    throw new ApiRequestError(err?.error ?? `Request failed (${res.status})`, res.status, err?.code ?? 'upstream')
+    if (res!.status === 401) store.setSession(null)
+    throw new ApiRequestError(err?.error ?? `Request failed (${res!.status})`, res!.status, err?.code ?? 'upstream')
   }
   return json as T
 }

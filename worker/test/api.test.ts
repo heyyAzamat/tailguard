@@ -155,7 +155,7 @@ describe('auth (SIWS)', () => {
   it('rejects nonce reuse, wrong domain, bad signature, missing session', async () => {
     const w = makeWallet()
     const n = await call('POST', '/auth/nonce', { body: { address: w.address } })
-    const text = siwsMessage({ domain: 'tailguard.app', address: w.address, nonce: n.json.nonce, issuedAt: n.json.issuedAt })
+    const text = siwsMessage({ domain: n.json.domain, address: w.address, nonce: n.json.nonce, issuedAt: n.json.issuedAt })
     expect((await call('POST', '/auth/verify', { body: signedPayload(w, text) })).status).toBe(200)
     const reuse = await call<ApiError>('POST', '/auth/verify', { body: signedPayload(w, text) })
     expect(reuse.status).toBe(401)
@@ -166,7 +166,7 @@ describe('auth (SIWS)', () => {
     expect((await call('POST', '/auth/verify', { body: signedPayload(w, evil) })).json.error).toBe('Message domain does not match')
 
     const other = makeWallet()
-    const forged = { ...signedPayload(other, siwsMessage({ domain: 'tailguard.app', address: w.address, nonce: n2.json.nonce, issuedAt: n2.json.issuedAt })), address: w.address }
+    const forged = { ...signedPayload(other, siwsMessage({ domain: n2.json.domain, address: w.address, nonce: n2.json.nonce, issuedAt: n2.json.issuedAt })), address: w.address }
     expect((await call('POST', '/auth/verify', { body: forged })).json.error).toBe('Signature verification failed')
 
     expect((await call('GET', '/me')).status).toBe(401)

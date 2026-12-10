@@ -1,4 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons'
+import { useStore } from '@nanostores/react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { router } from 'expo-router'
 import { useEffect } from 'react'
@@ -8,11 +9,17 @@ import { Attribution, TokenRow } from '@/components/risk'
 import { Btn, C, Card, changeColor, Divider, Empty, ErrorState, Label, Loading, Muted, Row, Screen } from '@/components/ui'
 import { api } from '@/lib/api'
 import { ago, amount, pct, short, usd } from '@/lib/format'
-import { setWatch, useActiveWallet, useMe } from '@/lib/session'
+import { SAMPLE_WALLETS } from '@/lib/config'
+import { $watch, setWatch, useActiveWallet, useMe } from '@/lib/session'
 import { refreshWidget } from '@/widget/refresh'
 
 export default function Portfolio() {
-  const { wallet, isWatch, isSignedIn } = useActiveWallet()
+  const active = useActiveWallet()
+  const { isSignedIn } = active
+  // A signed-in user (e.g. a judge with an empty Fake Wallet) can still peek at a sample wallet here.
+  const peek = useStore($watch)
+  const wallet = isSignedIn && peek ? peek : active.wallet
+  const isWatch = active.isWatch || (isSignedIn && !!peek)
   const me = useMe()
   const qc = useQueryClient()
   const q = useQuery({
@@ -47,7 +54,7 @@ export default function Portfolio() {
 
   const p = q.data
   const red = p?.holdings.filter((h) => h.score?.band === 'red') ?? []
-  const noGuards = isSignedIn && guards.data && guards.data.guards.length === 0
+  const noGuards = isSignedIn && !isWatch && guards.data && guards.data.guards.length === 0
 
   return (
     <Screen refreshing={q.isRefetching} onRefresh={() => void q.refetch()}>
@@ -105,7 +112,7 @@ export default function Portfolio() {
                   <Muted>{red.map((h) => h.symbol).join(', ')}</Muted>
                 </View>
               </Row>
-              {isSignedIn ? (
+              {isSignedIn && !isWatch ? (
                 <Btn variant="danger" icon="flash" onPress={() => router.push('/panic')}>
                   Panic Exit → USDC
                 </Btn>
@@ -136,13 +143,20 @@ export default function Portfolio() {
                 <Ionicons name="file-tray-outline" size={28} color={C.muted} />
                 <Text className="text-tg-text">This wallet holds no tokens</Text>
                 <Muted className="text-center">Try watching a sample wallet or scan any token.</Muted>
-                <Btn size="md" variant="ghost" icon="scan" onPress={() => router.push('/scan')}>
-                  Scan a token
-                </Btn>
+                <Row className="gap-2">
+                  {!isWatch && SAMPLE_WALLETS[0] ? (
+                    <Btn size="md" icon="eye" onPress={() => setWatch(SAMPLE_WALLETS[0]!.address)}>
+                      Watch sample wallet
+                    </Btn>
+                  ) : null}
+                  <Btn size="md" variant="ghost" icon="scan" onPress={() => router.push('/scan')}>
+                    Scan a token
+                  </Btn>
+                </Row>
               </View>
             ) : (
               p.holdings.map((h, i) => (
-                <View key={h.mint}>
+                <View key={`${h.mint}:${h.isNative ? 'native' : 'spl'}`}>
                   {i > 0 ? <Divider /> : null}
                   <TokenRow
                     t={h}

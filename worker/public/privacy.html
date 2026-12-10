@@ -1,0 +1,26 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Privacy policy · TailGuard</title><link rel="icon" href="/icon.png"><link rel="stylesheet" href="/_style.css"></head><body><main>
+<a href="/">← TailGuard</a><h1>Privacy policy</h1><p class="muted">Last updated: 10 December 2026</p>
+<h2>What we never get</h2>
+<p>TailGuard never sees your seed phrase or private keys. Signing happens inside your wallet app (Mobile Wallet Adapter or Seeker Connect). We cannot move your funds.</p>
+<h2>What we store</h2>
+<ul>
+<li><b>Your public wallet address</b>, when you sign in with Sign-In With Solana, and the time you signed up.</li>
+<li><b>A session token</b> (stored hashed) so you stay signed in.</li>
+<li><b>Your guards and alert history:</b> which tokens you watch, the thresholds you set, and the alerts we sent.</li>
+<li><b>A push token</b> for this device (Expo / Firebase Cloud Messaging) and the device name, to deliver alerts.</li>
+<li><b>Plan status:</b> Pro expiry date, and the Seeker Genesis Token mint if you claimed Pro with it (one SGT per account).</li>
+</ul>
+<p>Addresses you only <i>watch</i> without signing in, and tokens you scan, are not tied to you. They may be kept in a short-lived cache.</p>
+<h2>Who processes data</h2>
+<ul>
+<li><b>Cloudflare</b> hosts the backend and database.</li>
+<li><b>CoinGecko / GeckoTerminal</b> receive the public wallet and token addresses we look up. That is how market and on-chain data is fetched.</li>
+<li><b>Helius</b> (Solana RPC) and <b>Jupiter</b> receive public addresses and transactions needed for swaps and payment checks.</li>
+<li><b>Expo and Google Firebase</b> deliver push notifications.</li>
+</ul>
+<p>We do not sell data and do not use advertising or analytics trackers.</p>
+<h2>Deleting your data</h2>
+<p>Signing out removes the session on your device. To delete your account and all stored data, open an issue at <a href="https://github.com/heyyAzamat/tailguard/issues">github.com/heyyAzamat/tailguard/issues</a> from the wallet owner, or uninstall the app and stop using it. Unused push tokens are dropped when delivery fails.</p>
+<h2>Contact</h2><p><a href="https://github.com/heyyAzamat/tailguard/issues">GitHub issues</a></p>
+</main></body></html>

@@ -80,7 +80,7 @@ export default function ExitScreen() {
   }
 
   if (portfolio.isLoading) return <Loading />
-  if (!h) return <Screen padTop={false}><ErrorState message="You don't hold this token in the signed-in wallet." /></Screen>
+  if (!h) return <ExitPreview mint={mint} wallet={wallet} reason={reason} />
 
   if (phase === 'done' && sig) {
     return (
@@ -141,6 +141,57 @@ export default function ExitScreen() {
       </Btn>
       {err ? <Text className="text-center text-sm text-tg-red">{err}</Text> : null}
       <Muted className="text-center text-xs">Your wallet shows the exact transaction before you sign. TailGuard never holds funds.</Muted>
+      <Attribution sources={['coingecko', 'geckoterminal']} />
+      <Text className="text-center text-[10px]" style={{ color: C.muted }}>
+        Swap routing by Jupiter
+      </Text>
+    </Screen>
+  )
+}
+
+/** Demo value used when the wallet doesn't hold the token, so the route and price check can still be shown. */
+const PREVIEW_USD = 100
+
+/**
+ * The wallet doesn't hold this token (e.g. a judge's empty Fake Wallet after a test alert): show what an exit
+ * would look like (Jupiter route, CoinGecko price check, verdict) without anything to sign.
+ */
+function ExitPreview({ mint, wallet, reason }: { mint: string; wallet: string | null; reason?: string }) {
+  const token = useQuery({ queryKey: ['token', mint], queryFn: () => api.token(mint) })
+  const t = token.data
+  const quote = useQuery({
+    queryKey: ['quote-preview', mint, wallet],
+    enabled: !!t?.priceUsd && !!wallet,
+    queryFn: () => api.quote({ mint, wallet: wallet!, amount: toRaw(PREVIEW_USD / t!.priceUsd!, t!.decimals) }),
+  })
+
+  if (token.isLoading) return <Loading />
+  if (!t) return <Screen padTop={false}><ErrorState message={(token.error as Error | null)?.message ?? 'Token not found'} /></Screen>
+
+  return (
+    <Screen padTop={false}>
+      {reason && REASON[reason] ? (
+        <Card className="border-tg-red/50 bg-tg-red/10">
+          <Text className="font-bold text-tg-text">{REASON[reason]}</Text>
+        </Card>
+      ) : null}
+      <Row className="gap-3">
+        <TokenAvatar uri={t.imageUrl} symbol={t.symbol} />
+        <View className="flex-1">
+          <Text className="text-lg font-bold text-tg-text">{t.symbol} → USDC</Text>
+          <Muted>{`Preview for a ${usd(PREVIEW_USD)} position`}</Muted>
+        </View>
+      </Row>
+      <Card className="border-tg-line">
+        <Text className="text-tg-text">{`This wallet doesn't hold ${t.symbol}. Here is the route and price check TailGuard runs before you'd sign a real exit.`}</Text>
+      </Card>
+      {!wallet ? <ErrorState message="Sign in to get a live Jupiter quote." /> : null}
+      {quote.isLoading ? <Loading label="Getting best route from Jupiter…" /> : null}
+      {quote.error ? <ErrorState message={(quote.error as Error).message} onRetry={() => void quote.refetch()} /> : null}
+      {quote.data ? <QuoteCard q={quote.data} symbol={t.symbol} /> : null}
+      <Btn variant="danger" icon="flash" disabled onPress={() => undefined}>
+        {`Nothing to sign: no ${t.symbol} in this wallet`}
+      </Btn>
       <Attribution sources={['coingecko', 'geckoterminal']} />
       <Text className="text-center text-[10px]" style={{ color: C.muted }}>
         Swap routing by Jupiter

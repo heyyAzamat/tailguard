@@ -2,6 +2,7 @@ import { useStore } from '@nanostores/react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { atom } from 'nanostores'
 import { useCallback } from 'react'
+import { AppState } from 'react-native'
 
 import { api } from './api'
 import { store, type StoredSession } from './storage'
@@ -44,11 +45,27 @@ export function useSignIn() {
   return useCallback(async () => {
     const nonce = await api.nonce(wallet.address ?? undefined)
     const signed = await wallet.signIn(nonce)
+    await untilActive() // the wallet hands back control before Android restores our network access
     const res = await api.verify(signed)
     setSession({ token: res.token, expiresAt: res.expiresAt, wallet: res.user.wallet })
+    setWatch(null) // land on the wallet you just signed in with
     qc.setQueryData(['me', res.user.wallet], res.user)
     return res.user
   }, [wallet, qc])
+}
+
+/** Resolves once the app is in the foreground again (or after 3 s, whichever comes first). */
+function untilActive(timeoutMs = 3000): Promise<void> {
+  if (AppState.currentState === 'active') return Promise.resolve()
+  return new Promise((resolve) => {
+    const done = () => {
+      sub.remove()
+      clearTimeout(t)
+      resolve()
+    }
+    const sub = AppState.addEventListener('change', (s) => s === 'active' && done())
+    const t = setTimeout(done, timeoutMs)
+  })
 }
 
 export function useSignOut() {

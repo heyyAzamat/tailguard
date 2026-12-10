@@ -4,8 +4,12 @@ compatibility_date = "2026-12-01"
 compatibility_flags = ["nodejs_compat"]
 workers_dev = true
 
+# Landing page, privacy policy, terms and the wallet identity icon (served before the API routes).
+[assets]
+directory = "./public"
+
 [vars]
-APP_DOMAIN = "tailguard.app"
+APP_DOMAIN = "tailguard.tailguard-worker.workers.dev"
 # Owner wallet that receives Pro payments (SKR / USDC). Replace before deploy.
 TREASURY_WALLET = "5E6eRcbXFxx6LT947zyofjMRR1dBLpdq8Jd5KSy8NxtQ"
 
