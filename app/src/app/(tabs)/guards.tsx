@@ -126,7 +126,8 @@ export default function Guards() {
         </Card>
       ))}
 
-      {guards.length > 0 ? (
+      {/* always available: a judge with an empty wallet has no guards yet but should still see an alert arrive */}
+      {isSignedIn ? (
         <Row className="gap-2">
           <Btn className="flex-1" size="md" variant="ghost" icon="add" disabled={atLimit} onPress={() => router.push('/scan')}>
             Add token
