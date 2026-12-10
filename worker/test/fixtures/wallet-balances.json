@@ -1,0 +1,58 @@
+{
+ "data": {
+  "id": "wallet",
+  "type": "wallet_balances",
+  "attributes": {
+   "balances": [
+    {
+     "token_type": "native",
+     "address": null,
+     "balance": "2500000000",
+     "decimals": 9,
+     "price_usd": "58.79",
+     "value_usd": "146.975",
+     "h24_price_change_percentage": "-1.65",
+     "total_reserve_in_usd": "16049373469.3",
+     "coingecko_coin_id": "solana",
+     "symbol": "SOL",
+     "name": "Solana"
+    },
+    {
+     "token_type": "spl",
+     "address": "EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm",
+     "balance": "5000000000",
+     "decimals": 6,
+     "price_usd": "0.12139",
+     "value_usd": "606.95",
+     "h24_price_change_percentage": "-3.73",
+     "total_reserve_in_usd": "2386695.13",
+     "coingecko_coin_id": "dogwifcoin"
+    },
+    {
+     "token_type": "spl",
+     "address": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+     "balance": "12.5",
+     "decimals": 6,
+     "price_usd": "0.9985",
+     "value_usd": "12.48",
+     "h24_price_change_percentage": "-0.13",
+     "total_reserve_in_usd": "296569468.9",
+     "coingecko_coin_id": "usd-coin",
+     "symbol": "USDC",
+     "name": "USD Coin"
+    },
+    {
+     "token_type": "spl",
+     "address": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+     "balance": "1000",
+     "decimals": 5,
+     "price_usd": "0.00001",
+     "value_usd": "0.01",
+     "h24_price_change_percentage": "2.1",
+     "total_reserve_in_usd": "5000000",
+     "coingecko_coin_id": "bonk"
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,27 @@
+{
+ "data": {
+  "id": "solana_EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm",
+  "type": "top_holder",
+  "attributes": {
+   "last_updated_at": "2026-12-08T15:55:14Z",
+   "holders": [
+    {
+     "rank": 1,
+     "address": "5Q544fKrFoe6tsEbD7S8EmxGTJYAKtTVhAW5Q5pge4j1",
+     "label": "Raydium Authority V4",
+     "amount": "45000000",
+     "percentage": "4.5",
+     "value": "5462550.59"
+    },
+    {
+     "rank": 2,
+     "address": "9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM",
+     "label": null,
+     "amount": "30000000",
+     "percentage": "3.0",
+     "value": "3641700.39"
+    }
+   ]
+  }
+ }
+}

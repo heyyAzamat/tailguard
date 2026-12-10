@@ -1,0 +1,19 @@
+@import 'tailwindcss';
+@import 'uniwind';
+
+@import 'heroui-native/styles';
+@source '../node_modules/heroui-native/lib';
+
+/* TailGuard brand tokens */
+@theme {
+  --color-tg-bg: #07090c;
+  --color-tg-card: #10141a;
+  --color-tg-card2: #161c24;
+  --color-tg-line: #1f2732;
+  --color-tg-text: #f2f5f7;
+  --color-tg-muted: #8a94a3;
+  --color-tg-lime: #c6ff3d;
+  --color-tg-amber: #ffb020;
+  --color-tg-red: #ff3b5c;
+  --color-tg-blue: #4da3ff;
+}

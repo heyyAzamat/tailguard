@@ -1,0 +1,150 @@
+import Ionicons from '@expo/vector-icons/Ionicons'
+import type { QuoteResponse } from '@shared/api'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import * as Haptics from 'expo-haptics'
+import { router, useLocalSearchParams } from 'expo-router'
+import * as WebBrowser from 'expo-web-browser'
+import { useState } from 'react'
+import { Text, View } from 'react-native'
+
+import { QuoteCard } from '@/components/quote-card'
+import { Attribution, TokenAvatar } from '@/components/risk'
+import { Btn, C, Card, Chip, ErrorState, Loading, Muted, Row, Screen } from '@/components/ui'
+import { api } from '@/lib/api'
+import { LINKS } from '@/lib/config'
+import { amount, usd } from '@/lib/format'
+import { useActiveWallet } from '@/lib/session'
+import { confirmSignatures, toRaw } from '@/lib/tx'
+import { useTailWallet, walletErrorMessage } from '@/lib/wallet'
+
+const REASON: Record<string, string> = {
+  liquidity_drain: '🚨 Liquidity is draining from the top pool',
+  whale_sell: '🐋 A whale just sold',
+  price_move: '📉 Price moved past your guard',
+  risk_jump: '☠️ Risk score jumped',
+}
+
+export default function ExitScreen() {
+  const { mint, reason } = useLocalSearchParams<{ mint: string; reason?: string }>()
+  const { wallet } = useActiveWallet()
+  const tw = useTailWallet()
+  const qc = useQueryClient()
+  const [share, setShare] = useState<25 | 50 | 100>(100)
+  const [phase, setPhase] = useState<'idle' | 'signing' | 'confirming' | 'done' | 'failed'>('idle')
+  const [sig, setSig] = useState<string | null>(null)
+  const [err, setErr] = useState<string | null>(null)
+
+  const portfolio = useQuery({ queryKey: ['portfolio', wallet], queryFn: () => api.portfolio(wallet!), enabled: !!wallet })
+  const h = portfolio.data?.holdings.find((x) => x.mint === mint)
+
+  const quote = useQuery({
+    queryKey: ['quote', mint, share, wallet],
+    enabled: !!h && !!wallet && phase === 'idle',
+    refetchInterval: 20_000, // blockhash in the tx expires ~60–90s; keep it fresh
+    queryFn: async (): Promise<QuoteResponse> => {
+      if (share === 100) {
+        // Exact on-chain balance is read by the server → no rounding dust left behind.
+        const r = await api.batchQuote({ wallet: wallet!, mints: [mint] })
+        const q = r.quotes[0]
+        if (!q || 'error' in q) throw new Error(q && 'error' in q ? q.error : 'No route')
+        return q
+      }
+      return api.quote({ mint, wallet: wallet!, amount: toRaw((h!.balance * share) / 100, h!.decimals) })
+    },
+  })
+
+  async function exit() {
+    const q = quote.data
+    if (!q || q.verdict === 'block') return
+    setErr(null)
+    setPhase('signing')
+    try {
+      const fresh = quote.dataUpdatedAt < Date.now() - 30_000 ? (await quote.refetch()).data! : q
+      const [signature] = await tw.signAndSend([fresh.transaction])
+      setSig(signature)
+      setPhase('confirming')
+      const st = await confirmSignatures([signature])
+      if (st[signature] === 'confirmed') {
+        setPhase('done')
+        void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
+        void api.reportExit({ signatures: [signature], mints: [mint] }).catch(() => undefined)
+        void qc.invalidateQueries({ queryKey: ['portfolio'] })
+      } else {
+        setPhase('failed')
+        setErr(st[signature] === 'failed' ? 'Transaction failed on-chain (slippage or expired quote). Try again.' : 'Not confirmed yet — check Solscan.')
+      }
+    } catch (e) {
+      setPhase('idle')
+      setErr(walletErrorMessage(e))
+    }
+  }
+
+  if (portfolio.isLoading) return <Loading />
+  if (!h) return <Screen padTop={false}><ErrorState message="You don't hold this token in the signed-in wallet." /></Screen>
+
+  if (phase === 'done' && sig) {
+    return (
+      <Screen padTop={false}>
+        <View className="items-center gap-4 py-10">
+          <View className="h-20 w-20 items-center justify-center rounded-full bg-tg-lime">
+            <Ionicons name="checkmark" size={44} color="#000" />
+          </View>
+          <Text className="text-2xl font-bold text-tg-text">You&apos;re out. Safe in USDC.</Text>
+          <Muted>{`${share}% of ${h.symbol} → ~${quote.data?.outUiAmount.toFixed(2)} USDC`}</Muted>
+        </View>
+        <Btn variant="ghost" icon="open-outline" onPress={() => void WebBrowser.openBrowserAsync(LINKS.solscanTx(sig))}>
+          View on Solscan
+        </Btn>
+        <Btn onPress={() => router.back()}>Done</Btn>
+      </Screen>
+    )
+  }
+
+  return (
+    <Screen padTop={false}>
+      {reason && REASON[reason] ? (
+        <Card className="border-tg-red/50 bg-tg-red/10">
+          <Text className="font-bold text-tg-text">{REASON[reason]}</Text>
+        </Card>
+      ) : null}
+
+      <Row className="gap-3">
+        <TokenAvatar uri={h.imageUrl} symbol={h.symbol} />
+        <View className="flex-1">
+          <Text className="text-lg font-bold text-tg-text">{h.symbol} → USDC</Text>
+          <Muted>
+            {amount(h.balance)} {h.symbol} · {usd(h.valueUsd)}
+          </Muted>
+        </View>
+      </Row>
+
+      <Row className="gap-2">
+        {([25, 50, 100] as const).map((s) => (
+          <Chip key={s} active={share === s} onPress={() => setShare(s)}>
+            {s === 100 ? 'All' : `${s}%`}
+          </Chip>
+        ))}
+      </Row>
+
+      {quote.isLoading ? <Loading label="Getting best route from Jupiter…" /> : null}
+      {quote.error ? <ErrorState message={(quote.error as Error).message} onRetry={() => void quote.refetch()} /> : null}
+      {quote.data ? <QuoteCard q={quote.data} symbol={h.symbol} /> : null}
+
+      <Btn
+        variant="danger"
+        icon="flash"
+        disabled={!quote.data || quote.data.verdict === 'block'}
+        loading={phase === 'signing' || phase === 'confirming'}
+        onPress={() => void exit()}
+      >
+        {phase === 'confirming' ? 'Confirming…' : `Sign & exit ${share === 100 ? 'all' : `${share}%`}`}
+      </Btn>
+      {err ? <Text className="text-center text-sm text-tg-red">{err}</Text> : null}
+      <Muted className="text-center text-xs">Your wallet shows the exact transaction before you sign. TailGuard never holds funds.</Muted>
+      <Attribution sources={['coingecko', 'geckoterminal']} />
+      <Text className="text-center text-[10px]" style={{ color: C.muted }}>
+        Swap routing by Jupiter
+      </Text>
+    </Screen>
+  )
+}

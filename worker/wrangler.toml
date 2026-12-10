@@ -1,0 +1,37 @@
+name = "tailguard"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+compatibility_flags = ["nodejs_compat"]
+workers_dev = true
+
+[vars]
+APP_DOMAIN = "tailguard.app"
+# Owner wallet that receives Pro payments (SKR / USDC). Replace before deploy.
+TREASURY_WALLET = "11111111111111111111111111111111"
+
+[triggers]
+crons = ["* * * * *"]
+
+# Placeholder ids: run `npm run setup:cf` (or the commands in README) and paste the real ids here.
+[[d1_databases]]
+binding = "DB"
+database_name = "tailguard"
+database_id = "00000000-0000-0000-0000-000000000000"
+
+[[kv_namespaces]]
+binding = "CACHE"
+id = "00000000000000000000000000000000"
+
+# Workers Rate Limiting API (no storage writes, works on the free plan).
+[[ratelimits]]
+name = "RL_GENERAL"
+namespace_id = "7101"
+simple = { limit = 120, period = 60 }
+
+[[ratelimits]]
+name = "RL_AUTH"
+namespace_id = "7102"
+simple = { limit = 10, period = 60 }
+
+[observability]
+enabled = true

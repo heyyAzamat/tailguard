@@ -1,0 +1,15 @@
+# Copy to .dev.vars for `wrangler dev` (never commit .dev.vars).
+# In production set these with `npx wrangler secret put <NAME>`.
+
+# CoinGecko Pro/Analyst key. If empty, the worker falls back to the public
+# GeckoTerminal API (no wallet balances/PnL/top holders, low rate limit) - dev only.
+CG_API_KEY=CG-xxxxxxxxxxxxxxxxxxxxxxxx
+
+# Solana mainnet RPC (e.g. Helius). Used for SIWS-free checks: SGT, .skr, payments, balances, /rpc proxy.
+RPC_URL=https://mainnet.helius-rpc.com/?api-key=xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
+
+# Optional: Jupiter Developer Platform key (https://developers.jup.ag/portal). Keyless works with lower limits.
+JUPITER_API_KEY=
+
+# Optional: Expo access token if "enhanced push security" is enabled for the Expo project.
+EXPO_ACCESS_TOKEN=

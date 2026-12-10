@@ -1,0 +1,24 @@
+{
+ "data": {
+  "id": "pnl",
+  "type": "wallet_pnl",
+  "attributes": {
+   "total_realized_pnl_usd": "120.5",
+   "total_unrealized_pnl_usd": "-44.25",
+   "token_stats": [
+    {
+     "address": "EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm",
+     "realized_pnl_usd": "100.5",
+     "unrealized_pnl_usd": "-50.25",
+     "average_buy_price_usd": "0.1314"
+    },
+    {
+     "address": "So11111111111111111111111111111111111111112",
+     "realized_pnl_usd": "20",
+     "unrealized_pnl_usd": "6",
+     "average_buy_price_usd": "56.4"
+    }
+   ]
+  }
+ }
+}
