@@ -6,6 +6,12 @@ TailGuard watches the small-cap tokens in your wallet and pushes an alert the mi
 liquidity drain, whale dump, mint authority coming back, sharp price move. Tap the alert and exit to USDC in two taps:
 the Jupiter quote is checked against the CoinGecko price before your wallet ever sees the transaction.
 
+**[⬇ Download the APK (v1.0.0)](https://github.com/heyyAzamat/tailguard/releases/latest)** · Solana mainnet · Android 8+
+
+| Portfolio | Token score | Scan: fake USDT caught | Pro (SGT free / pay in SKR) |
+|---|---|---|---|
+| <img src="docs/screenshots/01-portfolio.png" width="200"> | <img src="docs/screenshots/02-token-score.png" width="200"> | <img src="docs/screenshots/03-scan-fake-usdt.png" width="200"> | <img src="docs/screenshots/04-pro.png" width="200"> |
+
 ## Features
 
 - **Sign-In With Solana** via Mobile Wallet Adapter (any Android wallet, incl. Fake Wallet) or **Seeker Connect** on Seeker.
@@ -14,6 +20,7 @@ the Jupiter quote is checked against the CoinGecko price before your wallet ever
 - **Guards** — `price_move`, `liquidity_drain`, `whale_sell`, `risk_jump`; checked server-side every minute (Cloudflare cron), delivered as push.
 - **Rug alarm** — critical alerts use a MAX-importance Android channel that can bypass Do Not Disturb.
 - **Exit / Panic Exit** — Jupiter swap to USDC, price-checked against CoinGecko (warn > 3 %, block > 10 %); Panic Exit sells all red tokens with one wallet confirmation (batched `signAndSendTransactions`).
+- **Copycat & scam-airdrop detection** — a token that copies a famous ticker (`ETH`, `USDC`…) or spells it with look-alike letters (`ՍSDΤ` = Armenian *Ս* + Greek *Τ*) on a mint that isn't the real one is flagged red. Airdropped bags worth more than the token's whole liquidity are shown as unsellable and left out of the portfolio total, so a fake "$185M ETH" doesn't inflate your balance.
 - **Scan** — camera QR (address, `solana:` URI, Solana Pay link) → plain-language risk card.
 - **Watch any wallet** — judges with an empty Fake Wallet can open a sample wallet with real long-tail holdings.
 - **Home-screen widget** — portfolio value, 24 h change, red-token count.
@@ -55,10 +62,11 @@ More detail: [`worker/README.md`](worker/README.md).
 
 ## Try it
 
-1. Install the APK from the GitHub Release on an Android device or emulator.
+1. Install the APK from the [GitHub Release](https://github.com/heyyAzamat/tailguard/releases/latest) on an Android device or emulator.
 2. Install a wallet (for testing: [Fake Wallet](https://github.com/solana-mobile/mobile-wallet-adapter/tree/main/android/fakewallet)).
 3. **Connect wallet & sign in** → approve Sign-In With Solana in the wallet.
-4. Empty wallet? Use the sample wallet on the Portfolio screen or scan any token.
+4. Empty wallet? On the welcome screen tap **Try sample: Memecoin degen** (watch mode, real mainnet holdings), or paste any address / token in **Scan**.
+5. Want to see a scam caught? Scan `8Yt8jQvS9gdHzBDjB3CvYNhze8vaTuJoPgtmWiUJoUSD` (a fake "USDT").
 
 ## Architecture
 
@@ -89,4 +97,4 @@ Push notifications need your own Firebase `app/google-services.json` (not commit
 
 ## License
 
-MIT
+[Apache-2.0](LICENSE)
