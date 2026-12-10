@@ -8,6 +8,8 @@ import { mapLimit, settle } from './util'
 
 export const DUST_USD = 0.5
 const MAX_SCORED = 25
+/** A position worth more than this share of the token's whole liquidity can't be sold at the quoted price. */
+const ILLIQUID_SHARE = 0.5
 
 export async function getPortfolio(env: Env, cg: CoinGecko, wallet: string, now = Date.now()): Promise<PortfolioResponse> {
   const [balances, pnl, skrName] = await Promise.all([
@@ -18,7 +20,8 @@ export async function getPortfolio(env: Env, cg: CoinGecko, wallet: string, now 
 
   const kept = balances
     .filter((b) => b.balance > 0 && (b.valueUsd ?? 0) >= DUST_USD)
-    .sort((a, b) => (b.valueUsd ?? 0) - (a.valueUsd ?? 0))
+    .map((b) => (isIlliquid(b) ? { ...b, valueUsd: null, illiquid: true } : b))
+    .sort((a, b) => (b.valueUsd ?? -1) - (a.valueUsd ?? -1))
 
   const scorable = kept.filter((b) => !b.isNative).slice(0, MAX_SCORED).map((b) => b.mint)
   const scores = (await settle(scoresFor(cg, env.DB, scorable, { now }))) ?? new Map()
@@ -78,7 +81,15 @@ function toHolding(
     unrealizedPnlUsd: pnl?.unrealizedUsd ?? null,
     avgBuyPriceUsd: pnl?.avgBuyUsd ?? null,
     isNative: b.isNative,
+    ...('illiquid' in b ? { illiquid: true } : {}),
   }
+}
+
+/** Quoted value is fiction: no pool data at all, or the bag is bigger than the market can absorb (scam airdrops). */
+export function isIlliquid(b: Pick<WalletBalance, 'isNative' | 'valueUsd' | 'reserveUsd'>): boolean {
+  if (b.isNative || b.valueUsd === null) return false
+  if (b.reserveUsd === null || b.reserveUsd <= 0) return true
+  return b.valueUsd > b.reserveUsd * ILLIQUID_SHARE
 }
 
 function round2(n: number) {

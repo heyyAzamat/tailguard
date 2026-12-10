@@ -3,6 +3,7 @@
 
 import type { Pool, RiskBand, ScoreFactor, TailScore } from '../../shared/api'
 import type { TokenInfo } from './cgapi'
+import { impersonates, REGULATED_ISSUER } from './known'
 import { fmtUsd } from './util'
 
 export type ScoreInput = {
@@ -27,19 +28,28 @@ export function computeScore({ info, topPool, now }: ScoreInput): TailScore {
   let partial = false
   const add = (f: Omit<ScoreFactor, 'source'>) => factors.push({ ...f, source: 'geckoterminal' })
 
+  const mint = info?.address ?? ''
+  const issuer = REGULATED_ISSUER[mint] ?? null
+  // impersonation: famous ticker (or a look-alike spelling of it) on a mint that isn't the real one
+  {
+    const fake = impersonates(info?.symbol, mint)
+    add({ id: 'impersonation', label: fake ? `Not the real ${fake}: copies its ticker` : 'Ticker check', points: fake ? 40 : 0, triggered: !!fake, value: fake ? `fake ${fake}` : 'ok' })
+  }
   // mint authority
   {
     const v = info?.mintAuthority ?? null
     if (v === null) partial = true
     const live = v !== null && v !== 'no'
-    add({ id: 'mint_authority', label: live ? 'Mint authority is still live' : 'Mint authority', points: live ? 25 : 0, triggered: live, value: v === null ? 'unknown' : live ? 'live' : 'revoked' })
+    const risky = live && !issuer
+    add({ id: 'mint_authority', label: issuer && live ? `Mint authority held by ${issuer} (regulated issuer)` : risky ? 'Mint authority is still live' : 'Mint authority', points: risky ? 25 : 0, triggered: risky, value: v === null ? 'unknown' : issuer && live ? issuer : live ? 'live' : 'revoked' })
   }
   // freeze authority
   {
     const v = info?.freezeAuthority ?? null
     if (v === null) partial = true
     const live = v !== null && v !== 'no'
-    add({ id: 'freeze_authority', label: live ? 'Freeze authority is still live' : 'Freeze authority', points: live ? 20 : 0, triggered: live, value: v === null ? 'unknown' : live ? 'live' : 'revoked' })
+    const risky = live && !issuer
+    add({ id: 'freeze_authority', label: issuer && live ? `Freeze authority held by ${issuer} (regulated issuer)` : risky ? 'Freeze authority is still live' : 'Freeze authority', points: risky ? 20 : 0, triggered: risky, value: v === null ? 'unknown' : issuer && live ? issuer : live ? 'live' : 'revoked' })
   }
   // honeypot
   {
@@ -52,7 +62,8 @@ export function computeScore({ info, topPool, now }: ScoreInput): TailScore {
   {
     const v = info?.top10Pct ?? null
     if (v === null) partial = true
-    const points = v === null ? 0 : v > 50 ? 20 : v > 30 ? 10 : 0
+    // stablecoin top holders are exchanges and bridges, not insiders
+    const points = v === null || issuer ? 0 : v > 50 ? 20 : v > 30 ? 10 : 0
     add({ id: 'top10_concentration', label: points ? `Top 10 holders own ${pct(round1(v!))}` : 'Top 10 holders share', points, triggered: points > 0, value: v === null ? 'unknown' : pct(round1(v)) })
   }
   // developer holding

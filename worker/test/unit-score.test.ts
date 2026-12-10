@@ -15,7 +15,7 @@ describe('TailGuard Score', () => {
     expect(s.score).toBe(15)
     expect(s.band).toBe('green')
     expect(s.partial).toBe(false)
-    expect(s.factors).toHaveLength(10)
+    expect(s.factors).toHaveLength(11)
     const triggered = s.factors.filter((f) => f.triggered).map((f) => f.id)
     expect(triggered).toEqual(['honeypot', 'top10_concentration'])
     expect(s.factors.find((f) => f.id === 'top10_concentration')!.value).toBe('44.9%')
@@ -58,5 +58,24 @@ describe('TailGuard Score', () => {
 
   it('bands', () => {
     expect([band(0), band(29), band(30), band(59), band(60), band(100)]).toEqual(['green', 'green', 'yellow', 'yellow', 'red', 'red'])
+  })
+})
+
+describe('TailGuard Score: known tokens', () => {
+  const base = { topPool: null, now: Date.UTC(2026, 11, 10) }
+  const info = (address: string, symbol: string) => ({
+    address, symbol, name: symbol, decimals: 6, imageUrl: null, coingeckoId: null, websites: [], twitter: null,
+    description: null, gtScore: 79, gtVerified: true, holdersCount: null, top10Pct: 60,
+    mintAuthority: 'Issuer1111', freezeAuthority: 'Issuer1111', isHoneypot: 'no' as const, devHoldingPct: 0,
+  })
+  it('does not score a regulated issuer’s authorities or exchange-held supply', () => {
+    const s = computeScore({ ...base, info: info('Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB', 'USDT') })
+    expect(s.band).toBe('green')
+    expect(s.factors.find((f) => f.id === 'freeze_authority')!.label).toContain('Tether')
+  })
+  it('turns a look-alike USDT red', () => {
+    const s = computeScore({ ...base, info: info('FakeMint1111111111111111111111111111111111', 'ՍSDΤ') })
+    expect(s.factors.find((f) => f.id === 'impersonation')!.triggered).toBe(true)
+    expect(s.band).toBe('red')
   })
 })

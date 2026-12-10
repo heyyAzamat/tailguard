@@ -58,6 +58,7 @@ export type Me = {
 // ───────────────────────── Score ─────────────────────────
 
 export type ScoreFactorId =
+  | 'impersonation'
   | 'mint_authority'
   | 'freeze_authority'
   | 'honeypot'
@@ -110,6 +111,8 @@ export type Holding = TokenSummary & {
   unrealizedPnlUsd: number | null
   avgBuyPriceUsd: number | null
   isNative: boolean // SOL
+  /** valueUsd is null because the bag can't be sold at the quoted price; excluded from totals */
+  illiquid?: boolean
 }
 
 /** GET /portfolio/:wallet   (auth optional; works for any address = "watch mode") */
