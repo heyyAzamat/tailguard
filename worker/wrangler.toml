@@ -7,7 +7,7 @@ workers_dev = true
 [vars]
 APP_DOMAIN = "tailguard.app"
 # Owner wallet that receives Pro payments (SKR / USDC). Replace before deploy.
-TREASURY_WALLET = "11111111111111111111111111111111"
+TREASURY_WALLET = "5E6eRcbXFxx6LT947zyofjMRR1dBLpdq8Jd5KSy8NxtQ"
 
 [triggers]
 crons = ["* * * * *"]
