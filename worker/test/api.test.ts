@@ -297,10 +297,10 @@ describe('cron engine + push', () => {
     expect(events.json.events).toHaveLength(1)
     expect(events.json.events[0]).toMatchObject({ guardId: g.json.id, severity: 'critical', type: 'liquidity_drain' })
 
-    const feed = await call('GET', '/feed')
-    expect(feed.json.caught24h).toBeGreaterThanOrEqual(1)
-    expect(feed.json.events[0]).not.toHaveProperty('guardId')
-    expect(feed.json.events[0]).not.toHaveProperty('id')
+    const f = await feed(env.DB, at(6)) // fixed clock; bypasses the 30s HTTP cache on GET /feed
+    expect(f.caught24h).toBeGreaterThanOrEqual(1)
+    expect(f.events[0]).not.toHaveProperty('guardId')
+    expect(f.events[0]).not.toHaveProperty('id')
 
     state.poolReserve = 500_000 // further drop, but within cooldown
     await runCron(10)

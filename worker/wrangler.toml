@@ -16,11 +16,11 @@ crons = ["* * * * *"]
 [[d1_databases]]
 binding = "DB"
 database_name = "tailguard"
-database_id = "00000000-0000-0000-0000-000000000000"
+database_id = "2ae7554c-c014-4f90-956e-e4af1ad42cb6"
 
 [[kv_namespaces]]
 binding = "CACHE"
-id = "00000000000000000000000000000000"
+id = "9dbaa56b587d4225899e0e386cb45643"
 
 # Workers Rate Limiting API (no storage writes, works on the free plan).
 [[ratelimits]]
