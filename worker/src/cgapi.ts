@@ -4,11 +4,17 @@ import type { Candle, Holder, Pool, WhaleTrade } from '../../shared/api'
 import { CgNotFound, type CoinGecko, TTL } from './cg'
 import { chunk, cleanSymbol, isRecord, num, str } from './util'
 
-/** CoinGecko token image, or null for its placeholder. coin-images.coingecko.com is unreachable from some
- * networks (TLS reset), while assets.coingecko.com serves the same paths, so we hand out the latter. */
+/** Hosts our /img route will fetch from. */
+export const IMAGE_HOSTS = new Set(['assets.geckoterminal.com', 'assets.coingecko.com', 'coin-images.coingecko.com'])
+const IMG_PROXY = 'https://tailguard.tailguard-worker.workers.dev/img?u='
+
+/** CoinGecko/GeckoTerminal token image, or null for its placeholder.
+ * - coin-images.coingecko.com is unreachable from some networks (TLS reset); assets.coingecko.com serves the same paths.
+ * - assets.geckoterminal.com answers 403 to the app's okhttp user agent, so those go through our /img route. */
 export function imageUrl(u: string | null | undefined): string | null {
   if (!u || u.includes('missing')) return null
-  return u.replace('://coin-images.coingecko.com/', '://assets.coingecko.com/')
+  const url = u.replace('://coin-images.coingecko.com/', '://assets.coingecko.com/')
+  return url.startsWith('https://assets.geckoterminal.com/') ? IMG_PROXY + encodeURIComponent(url) : url
 }
 
 const NET = '/onchain/networks/solana'

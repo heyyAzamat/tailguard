@@ -5,6 +5,7 @@ import type { ApiError, ExitReport, RegisterPushRequest } from '../../shared/api
 import { listEvents, sendTestPush } from './alerts'
 import { issueNonce, verifySignIn } from './auth'
 import { CgNotFound, CoinGecko } from './cg'
+import { IMAGE_HOSTS } from './cgapi'
 import { buildMe, ensureUser, purgeExpired, sessionWallet } from './db'
 import { runGuardsCron } from './engine'
 import type { AppEnv, Env } from './env'
@@ -105,6 +106,17 @@ function addressParam(c: C, name: string): string {
 // ───────── meta ─────────
 
 app.get('/', (c) => c.json({ name: 'TailGuard API', version: VERSION, ok: true, attribution: 'Data provided by CoinGecko & GeckoTerminal' }))
+// token images from hosts that refuse the app's okhttp user agent (allowlisted, cached at the edge)
+app.get('/img', async (c) => {
+  let target: URL
+  try { target = new URL(c.req.query('u') ?? '') } catch { return c.text('bad url', 400) }
+  if (target.protocol !== 'https:' || !IMAGE_HOSTS.has(target.hostname)) return c.text('host not allowed', 400)
+  const r = await fetch(target.toString(), { headers: { 'User-Agent': 'TailGuard/1.0' }, cf: { cacheTtl: 604800, cacheEverything: true } })
+  const type = r.headers.get('content-type') ?? ''
+  if (!r.ok || !type.startsWith('image/')) return c.text('not found', 404)
+  return new Response(r.body, { headers: { 'content-type': type, 'cache-control': 'public, max-age=604800' } })
+})
+
 app.get('/health', (c) => c.json({ ok: true, version: VERSION, coingecko: c.env.CG_API_KEY ? 'pro' : 'public-fallback', rpc: !!c.env.RPC_URL }))
 
 // ───────── auth ─────────
