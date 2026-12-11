@@ -1,6 +1,6 @@
 import type { Holding, PortfolioResponse, Source, WidgetResponse } from '../../shared/api'
 import type { CoinGecko } from './cg'
-import { getTokenInfo, getWalletBalances, getWalletPnl, type WalletBalance } from './cgapi'
+import { getTokenImages, getTokenInfo, getWalletBalances, getWalletPnl, type WalletBalance } from './cgapi'
 import type { Env } from './env'
 import { cachedSkrName } from './solana'
 import { scoresFor } from './token'
@@ -24,7 +24,9 @@ export async function getPortfolio(env: Env, cg: CoinGecko, wallet: string, now 
     .sort((a, b) => (b.valueUsd ?? -1) - (a.valueUsd ?? -1))
 
   const scorable = kept.filter((b) => !b.isNative).slice(0, MAX_SCORED).map((b) => b.mint)
-  const scores = (await settle(scoresFor(cg, env.DB, scorable, { now }))) ?? new Map()
+  const [scoresRes, imagesRes] = await Promise.all([settle(scoresFor(cg, env.DB, scorable, { now })), settle(getTokenImages(cg, scorable))])
+  const scores = scoresRes ?? new Map()
+  const images = imagesRes ?? new Map<string, string>()
 
   // metadata for tokens the balances endpoint returned without symbol/name (info is cached 1h)
   const needMeta = kept.filter((b) => !b.isNative && (!b.symbol || !b.name)).slice(0, MAX_SCORED)
@@ -32,7 +34,7 @@ export async function getPortfolio(env: Env, cg: CoinGecko, wallet: string, now 
     (await mapLimit(needMeta, 5, async (b) => [b.mint, await settle(getTokenInfo(cg, b.mint))] as const)).filter(([, i]) => i),
   )
 
-  const holdings: Holding[] = kept.map((b) => toHolding(b, scores.get(b.mint), meta.get(b.mint) ?? null, pnl?.byMint.get(b.mint)))
+  const holdings: Holding[] = kept.map((b) => toHolding(b.imageUrl || !images.get(b.mint) ? b : { ...b, imageUrl: images.get(b.mint)! }, scores.get(b.mint), meta.get(b.mint) ?? null, pnl?.byMint.get(b.mint)))
 
   let total = 0
   let change = 0

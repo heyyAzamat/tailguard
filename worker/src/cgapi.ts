@@ -233,6 +233,23 @@ export function normalizeTokenMarket(body: unknown): TokenMarket | null {
   }
 }
 
+/** Token images for up to `mints.length` tokens, 30 per request (the balances endpoint returns none). */
+export async function getTokenImages(cg: CoinGecko, mints: string[]): Promise<Map<string, string>> {
+  const out = new Map<string, string>()
+  for (let i = 0; i < mints.length; i += 30) {
+    const part = mints.slice(i, i + 30)
+    const body = await orNull(cg.get(`${NET}/tokens/multi/${part.join(',')}`, {}, TTL.info))
+    const list = isRecord(body) && Array.isArray(body.data) ? body.data : []
+    for (const n of list) {
+      const a = attrs(n)
+      const addr = str(a.address)
+      const img = imageUrl(str(a.image_url))
+      if (addr && img) out.set(addr, img)
+    }
+  }
+  return out
+}
+
 export function getTokenMarket(cg: CoinGecko, mint: string): Promise<TokenMarket | null> {
   return orNull(cg.get(`${NET}/tokens/${mint}`, { include: 'top_pools' }, TTL.pool)).then((b) =>
     b ? normalizeTokenMarket(b) : null,
