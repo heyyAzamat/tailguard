@@ -4,6 +4,13 @@ import type { Candle, Holder, Pool, WhaleTrade } from '../../shared/api'
 import { CgNotFound, type CoinGecko, TTL } from './cg'
 import { chunk, cleanSymbol, isRecord, num, str } from './util'
 
+/** CoinGecko token image, or null for its placeholder. coin-images.coingecko.com is unreachable from some
+ * networks (TLS reset), while assets.coingecko.com serves the same paths, so we hand out the latter. */
+export function imageUrl(u: string | null | undefined): string | null {
+  if (!u || u.includes('missing')) return null
+  return u.replace('://coin-images.coingecko.com/', '://assets.coingecko.com/')
+}
+
 const NET = '/onchain/networks/solana'
 
 type Json = Record<string, unknown>
@@ -87,7 +94,7 @@ export function normalizeTokenInfo(body: unknown): TokenInfo | null {
     name: str(a.name) ?? cleanSymbol(str(a.symbol)),
     symbol: cleanSymbol(str(a.symbol)),
     decimals: num(a.decimals),
-    imageUrl: image && !image.includes('missing') ? image : null,
+    imageUrl: imageUrl(image),
     coingeckoId: str(a.coingecko_coin_id),
     websites: Array.isArray(a.websites) ? a.websites.filter((w): w is string => typeof w === 'string').slice(0, 5) : [],
     twitter: str(a.twitter_handle),
@@ -218,7 +225,7 @@ export function normalizeTokenMarket(body: unknown): TokenMarket | null {
     symbol: cleanSymbol(str(a.symbol)),
     name: str(a.name) ?? cleanSymbol(str(a.symbol)),
     decimals: num(a.decimals),
-    imageUrl: image && !image.includes('missing') ? image : null,
+    imageUrl: imageUrl(image),
     priceUsd: num(a.price_usd),
     totalReserveUsd: num(a.total_reserve_in_usd),
     coingeckoId: str(a.coingecko_coin_id),
@@ -366,7 +373,7 @@ export function normalizeSearchPools(body: unknown): SearchHit[] {
       mint: p.baseMint,
       symbol: cleanSymbol(str(t?.symbol) ?? poolName),
       name: str(t?.name) ?? poolName,
-      imageUrl: str(t?.image_url) && !str(t?.image_url)!.includes('missing') ? str(t?.image_url) : null,
+      imageUrl: imageUrl(str(t?.image_url)),
       decimals: num(t?.decimals),
       priceUsd: p.basePriceUsd,
       change24hPct: p.priceChange.h24,
@@ -456,7 +463,7 @@ export function normalizeBalances(body: unknown): WalletBalance[] {
       coingeckoId: str(a.coingecko_coin_id),
       symbol: str(a.symbol) ? cleanSymbol(str(a.symbol)) : isNative ? 'SOL' : null,
       name: str(a.name) ?? (isNative ? 'Solana' : null),
-      imageUrl: str(a.image_url) ?? str(a.image),
+      imageUrl: imageUrl(str(a.image_url) ?? str(a.image)),
     })
   }
   return out

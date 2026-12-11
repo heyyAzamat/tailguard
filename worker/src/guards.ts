@@ -11,7 +11,7 @@ import {
   type UpdateGuardRequest,
 } from '../../shared/api'
 import type { CoinGecko } from './cg'
-import { getPoolsMulti, getTokenInfo, getTokenMarket } from './cgapi'
+import { getPoolsMulti, getTokenInfo, getTokenMarket, imageUrl } from './cgapi'
 import { getUser, tierOf } from './db'
 import type { Env } from './env'
 import { badRequest, conflict, limitReached, notFound } from './errors'
@@ -49,7 +49,7 @@ export function rowToGuard(r: GuardRow): Guard {
     id: r.id,
     mint: r.mint,
     symbol: r.symbol,
-    imageUrl: r.image_url,
+    imageUrl: imageUrl(r.image_url),
     pool: r.pool,
     params: JSON.parse(r.params) as GuardParams,
     baseline: JSON.parse(r.baseline) as Baseline,
