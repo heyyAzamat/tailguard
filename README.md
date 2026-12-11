@@ -8,6 +8,9 @@ the Jupiter quote is checked against the CoinGecko price before your wallet ever
 
 **[⬇ Download the APK (v1.0.0)](https://github.com/heyyAzamat/tailguard/releases/latest)** · Solana mainnet · Android 8+
 
+Built from 1 Dec 2026 for the hackathon, starting from the official Solana Mobile template:
+`npx solana-mobile@latest create` → **`expo-kit-wallet`** (Expo, expo-router, `@wallet-ui/react-native-kit`, `@solana/kit`).
+
 | Portfolio | Token score | Scan: fake USDT caught | Pro (SGT free / pay in SKR) |
 |---|---|---|---|
 | <img src="docs/screenshots/01-portfolio.png" width="200"> | <img src="docs/screenshots/02-token-score.png" width="200"> | <img src="docs/screenshots/03-scan-fake-usdt.png" width="200"> | <img src="docs/screenshots/04-pro.png" width="200"> |
@@ -97,6 +100,11 @@ npx expo run:android
 
 Env templates: [`worker/.dev.vars.example`](worker/.dev.vars.example), [`app/.env.example`](app/.env.example).
 Push notifications need your own Firebase `app/google-services.json` (not committed).
+
+Release APK: `cd app && npx expo prebuild -p android && cd android && ./gradlew assembleRelease`.
+It is signed with the key from `~/.tailguard-signing/signing.properties` (or the path in `TAILGUARD_SIGNING_PROPS`):
+`TAILGUARD_STORE_FILE`, `TAILGUARD_STORE_PASSWORD`, `TAILGUARD_KEY_ALIAS`, `TAILGUARD_KEY_PASSWORD`.
+Without that file the release build falls back to the debug key ([`app/plugins/withReleaseSigning.js`](app/plugins/withReleaseSigning.js)).
 
 ## License
 

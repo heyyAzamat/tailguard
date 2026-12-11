@@ -37,6 +37,7 @@
       ],
       "expo-router",
       "./plugins/withShortCmakeStaging",
+      "./plugins/withReleaseSigning",
       "expo-status-bar",
       "expo-font",
       "expo-web-browser",
