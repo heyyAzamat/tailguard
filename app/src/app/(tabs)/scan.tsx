@@ -8,7 +8,8 @@ import { useRef, useState } from 'react'
 import { Pressable, Text, TextInput, View } from 'react-native'
 
 import { Attribution, FactorRow, RiskBadge, ScoreRing, TokenAvatar, TokenRow } from '@/components/risk'
-import { Btn, C, Card, Divider, ErrorState, H1, Loading, Muted, Row, Screen } from '@/components/ui'
+import { Btn, C, Card, Divider, ErrorState, GlowCard, H1, Loading, Muted, Row, Screen } from '@/components/ui'
+import { BAND } from '@/components/risk'
 import { api } from '@/lib/api'
 import { pct, price, short, usd } from '@/lib/format'
 import { parseScan } from '@/lib/scan-parse'
@@ -50,10 +51,10 @@ export default function Scan() {
   return (
     <Screen>
       <H1>Scan before you buy</H1>
-      <Muted>Point at a token QR, a Solana Pay code or a DEX link. Or paste / search below.</Muted>
+      <Muted className="-mt-2 text-[15px]">Token QR, Solana Pay code or DEX link. Or paste / search below.</Muted>
 
       {camera && !target ? (
-        <View className="h-80 overflow-hidden rounded-3xl border border-tg-line bg-tg-card">
+        <View className="h-80 overflow-hidden rounded-3xl bg-tg-card" style={{ borderRadius: 32 }}>
           {perm?.granted && focused ? (
             <>
               <CameraView
@@ -67,12 +68,12 @@ export default function Scan() {
                 }}
               />
               <View pointerEvents="none" className="absolute inset-0 items-center justify-center">
-                <View className="h-52 w-52 rounded-3xl border-4 border-tg-lime/80" />
+                <ScanFrame />
               </View>
             </>
           ) : (
             <View className="flex-1 items-center justify-center gap-3 p-6">
-              <Ionicons name="camera-outline" size={40} color={C.muted} />
+              <ScanFrame small />
               <Text className="text-center text-tg-text">Camera access lets you scan token QR codes.</Text>
               <Btn size="md" onPress={() => void requestPerm()}>
                 Allow camera
@@ -92,7 +93,7 @@ export default function Scan() {
           autoCapitalize="none"
           autoCorrect={false}
           returnKeyType="search"
-          className="h-12 flex-1 rounded-2xl border border-tg-line bg-tg-card px-4 text-tg-text"
+          className="h-14 flex-1 rounded-full bg-tg-card px-5 text-base text-tg-text"
         />
         <Pressable
           onPress={async () => {
@@ -100,9 +101,9 @@ export default function Scan() {
             setInput(s)
             submit(s)
           }}
-          className="h-12 w-12 items-center justify-center rounded-2xl bg-tg-card2"
+          className="h-14 w-14 shrink-0 items-center justify-center rounded-full bg-white" style={{ width: 56, height: 56 }}
         >
-          <Ionicons name="clipboard-outline" size={20} color={C.text} />
+          <Ionicons name="clipboard" size={22} color="#000" />
         </Pressable>
       </Row>
 
@@ -123,7 +124,8 @@ export default function Scan() {
           {scan.error ? <ErrorState message={(scan.error as Error).message} onRetry={() => void scan.refetch()} /> : null}
 
           {r && (r.kind === 'token' || r.kind === 'pool') ? (
-            <Card className="gap-3">
+            <GlowCard color={r.token.score ? BAND[r.token.score.band].color : C.lime}>
+              <View className="gap-3">
               <Row className="gap-3">
                 <TokenAvatar uri={r.token.imageUrl} symbol={r.token.symbol} size={44} />
                 <View className="flex-1">
@@ -138,7 +140,7 @@ export default function Scan() {
               {r.token.score ? (
                 <>
                   <View className="items-center py-2">
-                    <ScoreRing score={r.token.score} />
+                    <ScoreRing score={r.token.score} size={160} />
                   </View>
                   {r.token.score.factors
                     .filter((f) => f.triggered)
@@ -161,7 +163,8 @@ export default function Scan() {
                   </Btn>
                 ) : null}
               </Row>
-            </Card>
+              </View>
+            </GlowCard>
           ) : null}
 
           {r?.kind === 'wallet' ? (
@@ -194,12 +197,30 @@ export default function Scan() {
 
           {r?.kind === 'unknown' ? <ErrorState message="Not a token, pool or wallet we know on Solana." /> : null}
 
-          <Btn variant="outline" icon="scan" onPress={reset}>
+          <Btn variant="ghost" icon="scan" onPress={reset}>
             Scan another
           </Btn>
           <Attribution score />
         </>
       ) : null}
     </Screen>
+  )
+}
+
+/** Four lime corner brackets, like a camera viewfinder. */
+function ScanFrame({ small }: { small?: boolean }) {
+  const size = small ? 96 : 220
+  const len = small ? 22 : 44
+  const w = small ? 4 : 5
+  const corner = (pos: object, borders: object) => (
+    <View style={[{ position: 'absolute', width: len, height: len, borderColor: C.lime }, pos, borders]} />
+  )
+  return (
+    <View style={{ width: size, height: size }}>
+      {corner({ top: 0, left: 0 }, { borderTopWidth: w, borderLeftWidth: w, borderTopLeftRadius: 18 })}
+      {corner({ top: 0, right: 0 }, { borderTopWidth: w, borderRightWidth: w, borderTopRightRadius: 18 })}
+      {corner({ bottom: 0, left: 0 }, { borderBottomWidth: w, borderLeftWidth: w, borderBottomLeftRadius: 18 })}
+      {corner({ bottom: 0, right: 0 }, { borderBottomWidth: w, borderRightWidth: w, borderBottomRightRadius: 18 })}
+    </View>
   )
 }

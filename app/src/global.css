@@ -6,12 +6,12 @@
 
 /* TailGuard brand tokens */
 @theme {
-  --color-tg-bg: #07090c;
-  --color-tg-card: #10141a;
-  --color-tg-card2: #161c24;
-  --color-tg-line: #1f2732;
-  --color-tg-text: #f2f5f7;
-  --color-tg-muted: #8a94a3;
+  --color-tg-bg: #0b0b0d;
+  --color-tg-card: #151619;
+  --color-tg-card2: #1f2125;
+  --color-tg-line: #232529;
+  --color-tg-text: #f4f5f6;
+  --color-tg-muted: #8c9096;
   --color-tg-lime: #c6ff3d;
   --color-tg-amber: #ffb020;
   --color-tg-red: #ff3b5c;

@@ -9,7 +9,7 @@ import { Text, View } from 'react-native'
 
 import { QuoteCard } from '@/components/quote-card'
 import { Attribution, TokenAvatar } from '@/components/risk'
-import { Btn, C, Card, Chip, ErrorState, Loading, Muted, Row, Screen } from '@/components/ui'
+import { Btn, C, Card, Chip, ErrorState, GlowCard, GlowOrb, Loading, Muted, Row, Screen } from '@/components/ui'
 import { api } from '@/lib/api'
 import { LINKS } from '@/lib/config'
 import { amount, usd } from '@/lib/format'
@@ -86,9 +86,7 @@ export default function ExitScreen() {
     return (
       <Screen padTop={false}>
         <View className="items-center gap-4 py-10">
-          <View className="h-20 w-20 items-center justify-center rounded-full bg-tg-lime">
-            <Ionicons name="checkmark" size={44} color="#000" />
-          </View>
+          <GlowOrb size={140} icon="checkmark" />
           <Text className="text-2xl font-bold text-tg-text">You&apos;re out. Safe in USDC.</Text>
           <Muted>{`${share}% of ${h.symbol} → ~${quote.data?.outUiAmount.toFixed(2)} USDC`}</Muted>
         </View>
@@ -103,22 +101,14 @@ export default function ExitScreen() {
   return (
     <Screen padTop={false}>
       {reason && REASON[reason] ? (
-        <Card className="border-tg-red/50 bg-tg-red/10">
-          <Text className="font-bold text-tg-text">{REASON[reason]}</Text>
-        </Card>
+        <GlowCard color={C.red}>
+          <Text className="text-base font-bold text-tg-text">{REASON[reason]}</Text>
+        </GlowCard>
       ) : null}
 
-      <Row className="gap-3">
-        <TokenAvatar uri={h.imageUrl} symbol={h.symbol} />
-        <View className="flex-1">
-          <Text className="text-lg font-bold text-tg-text">{h.symbol} → USDC</Text>
-          <Muted>
-            {amount(h.balance)} {h.symbol} · {usd(h.valueUsd)}
-          </Muted>
-        </View>
-      </Row>
+      <PairHeader uri={h.imageUrl} symbol={h.symbol} sub={`${amount(h.balance)} ${h.symbol} · ${usd(h.valueUsd)}`} />
 
-      <Row className="gap-2">
+      <Row className="justify-center gap-2">
         {([25, 50, 100] as const).map((s) => (
           <Chip key={s} active={share === s} onPress={() => setShare(s)}>
             {s === 100 ? 'All' : `${s}%`}
@@ -171,19 +161,13 @@ function ExitPreview({ mint, wallet, reason }: { mint: string; wallet: string | 
   return (
     <Screen padTop={false}>
       {reason && REASON[reason] ? (
-        <Card className="border-tg-red/50 bg-tg-red/10">
-          <Text className="font-bold text-tg-text">{REASON[reason]}</Text>
-        </Card>
+        <GlowCard color={C.red}>
+          <Text className="text-base font-bold text-tg-text">{REASON[reason]}</Text>
+        </GlowCard>
       ) : null}
-      <Row className="gap-3">
-        <TokenAvatar uri={t.imageUrl} symbol={t.symbol} />
-        <View className="flex-1">
-          <Text className="text-lg font-bold text-tg-text">{t.symbol} → USDC</Text>
-          <Muted>{`Preview for a ${usd(PREVIEW_USD)} position`}</Muted>
-        </View>
-      </Row>
-      <Card className="border-tg-line">
-        <Text className="text-tg-text">{`This wallet doesn't hold ${t.symbol}. Here is the route and price check TailGuard runs before you'd sign a real exit.`}</Text>
+      <PairHeader uri={t.imageUrl} symbol={t.symbol} sub={`Preview for a ${usd(PREVIEW_USD)} position`} />
+      <Card>
+        <Muted className="text-[15px] leading-[22px]">{`This wallet doesn't hold ${t.symbol}. Here is the route and price check TailGuard runs before you'd sign a real exit.`}</Muted>
       </Card>
       {!wallet ? <ErrorState message="Sign in to get a live Jupiter quote." /> : null}
       {quote.isLoading ? <Loading label="Getting best route from Jupiter…" /> : null}
@@ -197,5 +181,26 @@ function ExitPreview({ mint, wallet, reason }: { mint: string; wallet: string | 
         Swap routing by Jupiter
       </Text>
     </Screen>
+  )
+}
+
+/** "TOKEN → USDC" header with overlapping avatars. */
+function PairHeader({ uri, symbol, sub }: { uri: string | null; symbol: string; sub: string }) {
+  return (
+    <View className="items-center gap-2 pt-2">
+      <Row>
+        <View style={{ borderRadius: 36, borderWidth: 4, borderColor: C.bg }}>
+          <TokenAvatar uri={uri} symbol={symbol} size={64} />
+        </View>
+        <View
+          style={{ width: 72, height: 72, borderRadius: 36, marginLeft: -16, backgroundColor: '#2775CA', borderWidth: 4, borderColor: C.bg }}
+          className="items-center justify-center"
+        >
+          <Text className="text-2xl font-bold text-white">$</Text>
+        </View>
+      </Row>
+      <Text className="text-2xl font-bold text-tg-text">{symbol} → USDC</Text>
+      <Muted className="text-[15px]">{sub}</Muted>
+    </View>
   )
 }

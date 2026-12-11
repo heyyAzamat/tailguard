@@ -11,9 +11,9 @@ the Jupiter quote is checked against the CoinGecko price before your wallet ever
 Built from 1 Dec 2026 for the hackathon, starting from the official Solana Mobile template:
 `npx solana-mobile@latest create` → **`expo-kit-wallet`** (Expo, expo-router, `@wallet-ui/react-native-kit`, `@solana/kit`).
 
-| Portfolio | Token score | Scan: fake USDT caught | Pro (SGT free / pay in SKR) |
+| Portfolio | Token score: fake USDT caught | Exit: quote checked vs CoinGecko | Pro (SGT free / pay in SKR) |
 |---|---|---|---|
-| <img src="docs/screenshots/01-portfolio.png" width="200"> | <img src="docs/screenshots/02-token-score.png" width="200"> | <img src="docs/screenshots/03-scan-fake-usdt.png" width="200"> | <img src="docs/screenshots/04-pro.png" width="200"> |
+| <img src="docs/screenshots/01-portfolio.png" width="200"> | <img src="docs/screenshots/02-token-score.png" width="200"> | <img src="docs/screenshots/03-exit.png" width="200"> | <img src="docs/screenshots/04-pro.png" width="200"> |
 
 ## Features
 

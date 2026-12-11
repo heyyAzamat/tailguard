@@ -2,9 +2,9 @@ import Ionicons from '@expo/vector-icons/Ionicons'
 import { SeekerConnectButton } from '@solana-mobile/seeker-connect-react-native'
 import { router } from 'expo-router'
 import { useState } from 'react'
-import { Text, TextInput, View } from 'react-native'
+import { ScrollView, Text, TextInput, View } from 'react-native'
 
-import { Btn, C, Muted, Screen } from '@/components/ui'
+import { Btn, C, Dots, GlowOrb, Muted, Screen } from '@/components/ui'
 import { SAMPLE_WALLETS } from '@/lib/config'
 import { registerForPush } from '@/lib/push'
 import { isAddress } from '@/lib/scan-parse'
@@ -25,6 +25,8 @@ export default function Onboarding() {
   const [error, setError] = useState<string | null>(null)
   const [watchInput, setWatchInput] = useState('')
   const [showWatch, setShowWatch] = useState(false)
+  const [page, setPage] = useState(0)
+  const [pageW, setPageW] = useState(0)
 
   async function onConnect() {
     setBusy(true)
@@ -49,29 +51,40 @@ export default function Onboarding() {
 
   return (
     <Screen>
-      <View className="mt-6 items-center gap-3">
-        <View className="h-20 w-20 items-center justify-center rounded-[28px] bg-tg-lime">
-          <Ionicons name="shield-half" size={44} color="#000" />
+      <View className="items-center">
+        <GlowOrb size={150} icon="shield-checkmark" />
+        <Muted className="-mt-2 text-base">Hello, degen</Muted>
+        <Text className="mt-2 text-center text-[34px] font-bold leading-[40px] tracking-tight text-tg-text">
+          Your pocket bodyguard for long-tail tokens
+        </Text>
+      </View>
+
+      <View className="mt-2">
+        <ScrollView
+          horizontal
+          pagingEnabled
+          showsHorizontalScrollIndicator={false}
+          onLayout={(e) => setPageW(e.nativeEvent.layout.width)}
+          onMomentumScrollEnd={(e) => setPage(Math.round(e.nativeEvent.contentOffset.x / Math.max(1, pageW)))}
+        >
+          {POINTS.map((p) => (
+            <View key={p.title} style={{ width: pageW || undefined }} className="pr-0">
+              <View className="gap-3 rounded-[28px] border border-white/10 bg-tg-card p-5">
+                <View className="h-11 w-11 items-center justify-center rounded-full bg-tg-lime/15">
+                  <Ionicons name={p.icon} size={22} color={C.lime} />
+                </View>
+                <Text className="text-xl font-semibold text-tg-text">{p.title}</Text>
+                <Muted className="text-[15px] leading-[22px]">{p.body}</Muted>
+              </View>
+            </View>
+          ))}
+        </ScrollView>
+        <View className="mt-3">
+          <Dots count={POINTS.length} index={page} />
         </View>
-        <Text className="text-4xl font-black tracking-tight text-tg-text">TailGuard</Text>
-        <Muted className="text-center text-base">Your pocket bodyguard for long-tail tokens.</Muted>
       </View>
 
-      <View className="mt-4 gap-4">
-        {POINTS.map((p) => (
-          <View key={p.title} className="flex-row gap-4 rounded-3xl border border-tg-line bg-tg-card p-4">
-            <View className="h-11 w-11 items-center justify-center rounded-2xl bg-tg-card2">
-              <Ionicons name={p.icon} size={22} color={C.lime} />
-            </View>
-            <View className="flex-1 gap-1">
-              <Text className="text-base font-semibold text-tg-text">{p.title}</Text>
-              <Muted>{p.body}</Muted>
-            </View>
-          </View>
-        ))}
-      </View>
-
-      <View className="mt-4 gap-3">
+      <View className="mt-2 gap-3">
         {wallet.isSeeker ? (
           <SeekerConnectButton variant="sign-in" theme="dark" style={{ height: 56 }} onPress={() => void onConnect()} />
         ) : (
@@ -85,7 +98,7 @@ export default function Onboarding() {
         </Muted>
 
         {showWatch ? (
-          <View className="gap-2 rounded-3xl border border-tg-line bg-tg-card p-4">
+          <View className="gap-2 rounded-[28px] bg-tg-card p-4">
             <Text className="font-semibold text-tg-text">Watch any wallet (read-only)</Text>
             <TextInput
               value={watchInput}
@@ -94,7 +107,7 @@ export default function Onboarding() {
               placeholderTextColor={C.muted}
               autoCapitalize="none"
               autoCorrect={false}
-              className="h-12 rounded-2xl bg-tg-card2 px-4 text-tg-text"
+              className="h-12 rounded-full bg-tg-card2 px-5 text-tg-text"
             />
             <Btn size="md" disabled={!isAddress(watchInput.trim())} onPress={() => onWatch(watchInput.trim())}>
               Watch
@@ -106,7 +119,7 @@ export default function Onboarding() {
             ))}
           </View>
         ) : (
-          <Btn variant="outline" icon="eye-outline" onPress={() => setShowWatch(true)}>
+          <Btn variant="ghost" icon="eye-outline" onPress={() => setShowWatch(true)}>
             Just look around first
           </Btn>
         )}

@@ -5,8 +5,8 @@ import { router, Stack, useLocalSearchParams } from 'expo-router'
 import * as WebBrowser from 'expo-web-browser'
 import { Pressable, Text, View } from 'react-native'
 
-import { Attribution, FactorRow, PriceChart, ScoreRing, TokenAvatar } from '@/components/risk'
-import { Btn, C, Card, changeColor, Divider, ErrorState, H2, Label, Loading, Muted, Row, Screen } from '@/components/ui'
+import { Attribution, BAND, FactorRow, PriceChart, ScoreRing, TokenAvatar } from '@/components/risk'
+import { Btn, C, Card, changeColor, Divider, ErrorState, GlowCard, H2, Label, Loading, Muted, Row, Screen } from '@/components/ui'
 import { api } from '@/lib/api'
 import { LINKS } from '@/lib/config'
 import { ago, pct, price, short, usd } from '@/lib/format'
@@ -27,23 +27,17 @@ export default function TokenScreen() {
       {q.error ? <ErrorState message={(q.error as Error).message} onRetry={() => void q.refetch()} /> : null}
       {t ? (
         <>
-          <Row className="gap-3">
-            <TokenAvatar uri={t.imageUrl} symbol={t.symbol} size={48} />
-            <View className="flex-1">
-              <Row className="gap-2">
-                <Text className="text-xl font-bold text-tg-text">{t.name}</Text>
-                {t.gtVerified ? <Ionicons name="checkmark-circle" size={18} color={C.blue} /> : null}
-              </Row>
-              <Pressable onPress={() => void Clipboard.setStringAsync(t.mint)}>
-                <Muted>
-                  {short(t.mint, 6)} <Ionicons name="copy-outline" size={12} color={C.muted} />
-                </Muted>
-              </Pressable>
-            </View>
-          </Row>
-
-          <View>
-            <Text className="text-4xl font-black text-tg-text">{price(t.priceUsd)}</Text>
+          <View className="items-center gap-1">
+            <TokenAvatar uri={t.imageUrl} symbol={t.symbol} size={72} />
+            <Row className="mt-2 gap-2">
+              <Text className="text-2xl font-bold text-tg-text">{t.name}</Text>
+              {t.gtVerified ? <Ionicons name="checkmark-circle" size={20} color={C.blue} /> : null}
+            </Row>
+            <Pressable onPress={() => void Clipboard.setStringAsync(t.mint)} className="flex-row items-center gap-1.5 rounded-full bg-tg-card px-3 py-1.5">
+              <Text className="text-sm text-tg-muted">{short(t.mint, 6)}</Text>
+              <Ionicons name="copy-outline" size={13} color={C.muted} />
+            </Pressable>
+            <Text className="mt-3 text-[44px] font-bold tracking-tight text-tg-text">{price(t.priceUsd)}</Text>
             <Text className={`text-base font-semibold ${changeColor(t.change24hPct)}`}>{pct(t.change24hPct)} 24h</Text>
           </View>
 
@@ -82,7 +76,8 @@ export default function TokenScreen() {
           </Row>
 
           {t.score ? (
-            <Card className="gap-2">
+            <GlowCard color={BAND[t.score.band].color}>
+              <View className="gap-2">
               <Row className="gap-4">
                 <ScoreRing score={t.score} />
                 <View className="flex-1 gap-1">
@@ -99,18 +94,18 @@ export default function TokenScreen() {
                 .map((f) => (
                   <FactorRow key={f.id} f={f} />
                 ))}
-            </Card>
+              </View>
+            </GlowCard>
           ) : null}
 
-          <Card className="gap-3">
-            <Label>Market</Label>
-            <Stat k="Liquidity" v={usd(t.liquidityUsd, { compact: true })} />
-            <Stat k="Holders" v={t.holdersCount?.toLocaleString('en-US') ?? '—'} />
-            <Stat k="Top-10 holders" v={t.top10Pct != null ? `${t.top10Pct.toFixed(1)}%` : '—'} />
-            <Stat k="GT Score" v={t.gtScore != null ? t.gtScore.toFixed(0) : '—'} />
-            <Stat k="Mint authority" v={t.mintAuthority === 'no' ? 'Revoked ✓' : t.mintAuthority ? 'LIVE ⚠' : '—'} />
-            <Stat k="Freeze authority" v={t.freezeAuthority === 'no' ? 'Revoked ✓' : t.freezeAuthority ? 'LIVE ⚠' : '—'} />
-          </Card>
+          <View className="flex-row flex-wrap gap-3">
+            <Tile k="Liquidity" v={usd(t.liquidityUsd, { compact: true })} />
+            <Tile k="Holders" v={t.holdersCount?.toLocaleString('en-US') ?? '—'} />
+            <Tile k="Top-10 holders" v={t.top10Pct != null ? `${t.top10Pct.toFixed(1)}%` : '—'} />
+            <Tile k="GT Score" v={t.gtScore != null ? t.gtScore.toFixed(0) : '—'} />
+            <Tile k="Mint authority" v={t.mintAuthority === 'no' ? 'Revoked' : t.mintAuthority ? 'LIVE' : '—'} tone={t.mintAuthority === 'no' ? 'ok' : t.mintAuthority ? 'bad' : undefined} />
+            <Tile k="Freeze authority" v={t.freezeAuthority === 'no' ? 'Revoked' : t.freezeAuthority ? 'LIVE' : '—'} tone={t.freezeAuthority === 'no' ? 'ok' : t.freezeAuthority ? 'bad' : undefined} />
+          </View>
 
           {t.pools.length > 0 ? (
             <Card className="gap-1">
@@ -178,11 +173,11 @@ export default function TokenScreen() {
   )
 }
 
-function Stat({ k, v }: { k: string; v: string }) {
+function Tile({ k, v, tone }: { k: string; v: string; tone?: 'ok' | 'bad' }) {
   return (
-    <Row className="justify-between">
-      <Muted>{k}</Muted>
-      <Text className="font-semibold text-tg-text">{v}</Text>
-    </Row>
+    <View style={{ width: '47%', flexGrow: 1 }} className="gap-1 rounded-3xl bg-tg-card p-4">
+      <Muted className="text-xs uppercase tracking-wider">{k}</Muted>
+      <Text className={tone === 'ok' ? 'text-lg font-bold text-tg-lime' : tone === 'bad' ? 'text-lg font-bold text-tg-red' : 'text-lg font-bold text-tg-text'}>{v}</Text>
+    </View>
   )
 }

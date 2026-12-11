@@ -6,7 +6,7 @@ import { useEffect } from 'react'
 import { Pressable, Text, View } from 'react-native'
 
 import { Attribution, TokenRow } from '@/components/risk'
-import { Btn, C, Card, changeColor, Divider, Empty, ErrorState, Label, Loading, Muted, Row, Screen } from '@/components/ui'
+import { Btn, C, Card, changeColor, Divider, Empty, ErrorState, GlowCard, IconBtn, Label, Loading, Muted, RingAvatar, Row, Screen, StatRow } from '@/components/ui'
 import { api } from '@/lib/api'
 import { ago, amount, pct, short, usd } from '@/lib/format'
 import { SAMPLE_WALLETS } from '@/lib/config'
@@ -54,41 +54,51 @@ export default function Portfolio() {
 
   const p = q.data
   const red = p?.holdings.filter((h) => h.score?.band === 'red') ?? []
+  const bands = { green: 0, yellow: 0, red: 0 }
+  for (const h of p?.holdings ?? []) if (h.score) bands[h.score.band]++
   const noGuards = isSignedIn && !isWatch && guards.data && guards.data.guards.length === 0
 
   return (
     <Screen refreshing={q.isRefetching} onRefresh={() => void q.refetch()}>
       <Row className="justify-between">
-        <View>
-          <Label>{isWatch ? 'Watching' : 'Your portfolio'}</Label>
-          <Text className="text-base font-semibold text-tg-text">{p?.skrName ?? short(wallet, 6)}</Text>
-        </View>
+        <Row className="gap-2">
+          <IconBtn icon="settings-sharp" onPress={() => router.push('/settings')} />
+          <IconBtn icon="notifications" dot={(feed.data?.caught24h ?? 0) > 0} onPress={() => router.push('/alerts')} />
+        </Row>
         <Row className="gap-2">
           {me.data?.tier && me.data.tier !== 'free' ? (
-            <View className="rounded-full bg-tg-lime/15 px-3 py-1">
-              <Text className="text-xs font-bold text-tg-lime">{me.data.tier === 'genesis' ? 'SEEKER GENESIS' : 'PRO'}</Text>
+            <View className="h-11 flex-row items-center gap-1.5 rounded-full bg-tg-card px-4">
+              <Ionicons name="sparkles" size={14} color={C.lime} />
+              <Text className="text-sm font-semibold text-tg-text">{me.data.tier === 'genesis' ? 'Seeker Genesis' : 'Pro'}</Text>
             </View>
           ) : null}
           {isWatch ? (
-            <Pressable onPress={() => setWatch(null)} hitSlop={10}>
-              <Ionicons name="close-circle" size={24} color={C.muted} />
+            <Pressable onPress={() => setWatch(null)} className="h-11 flex-row items-center gap-2 rounded-full bg-tg-card pl-4 pr-2">
+              <Text className="text-sm font-semibold text-tg-text">Watching</Text>
+              <View className="h-7 w-7 items-center justify-center rounded-full bg-tg-card2">
+                <Ionicons name="close" size={16} color={C.text} />
+              </View>
             </Pressable>
           ) : null}
         </Row>
       </Row>
+
+      <View className="items-center">
+        <RingAvatar label={(p?.skrName ?? wallet).slice(0, 2).toUpperCase()} />
+        <Text className="mt-3 text-2xl font-bold text-tg-text">{p?.skrName ?? short(wallet, 4)}</Text>
+        <Muted className="text-[15px]">{isWatch ? 'read-only wallet' : 'your wallet'}</Muted>
+      </View>
 
       {q.isLoading ? <Loading label="Reading wallet via CoinGecko…" /> : null}
       {q.error ? <ErrorState message={(q.error as Error).message} onRetry={() => void q.refetch()} /> : null}
 
       {p ? (
         <>
-          <View className="gap-1">
-            <Text className="text-5xl font-black tracking-tight text-tg-text">{usd(p.totalValueUsd)}</Text>
-            <Row className="gap-3">
-              <Text className={`text-base font-semibold ${changeColor(p.change24hUsd)}`}>
-                {usd(p.change24hUsd, { sign: true })} ({pct(p.change24hPct)}) 24h
-              </Text>
-            </Row>
+          <View className="items-center gap-1">
+            <Text className="text-[44px] font-bold tracking-tight text-tg-text">{usd(p.totalValueUsd)}</Text>
+            <Text className={`text-base font-semibold ${changeColor(p.change24hUsd)}`}>
+              {usd(p.change24hUsd, { sign: true })} ({pct(p.change24hPct)}) 24h
+            </Text>
             {p.unrealizedPnlUsd != null || p.realizedPnlUsd != null ? (
               <Row className="gap-4">
                 <Muted>
@@ -101,42 +111,71 @@ export default function Portfolio() {
             ) : null}
           </View>
 
+          {p.holdings.length > 0 ? (
+            <View className="py-2">
+              <StatRow
+                items={[
+                  { icon: 'shield-checkmark', color: C.lime, value: String(bands.green), label: 'Low risk' },
+                  { icon: 'warning', color: C.amber, value: String(bands.yellow), label: 'Caution' },
+                  { icon: 'skull', color: C.red, value: String(bands.red), label: 'High risk' },
+                ]}
+              />
+            </View>
+          ) : null}
+
+          <Row className="items-stretch gap-3">
+            <Pressable className="w-[40%]" onPress={() => router.push('/guards')}>
+              <Card className="flex-1 items-center justify-center gap-1 py-5">
+                <Ionicons name="shield-half" size={30} color={C.lime} />
+                <Text className="mt-1 text-lg font-bold text-tg-text">Guards</Text>
+                <Text className="text-sm font-semibold text-tg-lime">
+                  {isSignedIn && guards.data ? `${guards.data.guards.length} active` : 'set up'}
+                </Text>
+              </Card>
+            </Pressable>
+            <View className="flex-1">
+              <GlowCard className="flex-1">
+                <Text className="text-lg font-bold text-tg-text">Caught today</Text>
+                <Muted className="mt-1">Rug signals TailGuard flagged in the last 24h</Muted>
+                <Text className="mt-2 text-3xl font-bold text-tg-lime">{feed.data?.caught24h ?? '—'}</Text>
+              </GlowCard>
+            </View>
+          </Row>
+
           {red.length > 0 ? (
-            <Card className="gap-3 border-tg-red/50 bg-tg-red/10">
+            <GlowCard color={C.red}>
               <Row className="gap-3">
-                <Ionicons name="skull" size={24} color={C.red} />
+                <View className="h-12 w-12 items-center justify-center rounded-full bg-tg-red/20">
+                  <Ionicons name="skull" size={24} color={C.red} />
+                </View>
                 <View className="flex-1">
-                  <Text className="text-base font-bold text-tg-text">
+                  <Text className="text-lg font-bold text-tg-text">
                     {red.length} high-risk {red.length === 1 ? 'token' : 'tokens'} · {usd(red.reduce((s, h) => s + (h.valueUsd ?? 0), 0), { compact: true })}
                   </Text>
-                  <Muted>{red.map((h) => h.symbol).join(', ')}</Muted>
+                  <Muted numberOfLines={1}>{red.map((h) => h.symbol).join(', ')}</Muted>
                 </View>
               </Row>
               {isSignedIn && !isWatch ? (
-                <Btn variant="danger" icon="flash" onPress={() => router.push('/panic')}>
+                <Btn className="mt-4" variant="danger" icon="flash" onPress={() => router.push('/panic')}>
                   Panic Exit → USDC
                 </Btn>
               ) : null}
-            </Card>
+            </GlowCard>
           ) : null}
 
           {noGuards && p.holdings.length > 0 ? (
-            <Card className="gap-3">
-              <Row className="gap-3">
-                <Ionicons name="shield-checkmark" size={24} color={C.lime} />
-                <View className="flex-1">
-                  <Text className="text-base font-bold text-tg-text">Guard my whole bag</Text>
-                  <Muted>Liquidity-drain and −25% alerts on every token worth $5+.</Muted>
-                </View>
-              </Row>
-              <Btn loading={quick.isPending} onPress={() => quick.mutate()}>
+            <GlowCard strong>
+              <Text className="text-xl font-bold text-black">Guard my whole bag</Text>
+              <Text className="mt-1 text-[15px] text-black/70">Liquidity-drain and −25% alerts on every token worth $5+.</Text>
+              <Btn className="mt-4" variant="dark" loading={quick.isPending} onPress={() => quick.mutate()}>
                 Turn on guards
               </Btn>
-              {quick.data ? <Muted className="text-center">{quick.data.created} guards created</Muted> : null}
-              {quick.error ? <Text className="text-center text-sm text-tg-red">{(quick.error as Error).message}</Text> : null}
-            </Card>
+              {quick.data ? <Text className="mt-2 text-center text-black/70">{quick.data.created} guards created</Text> : null}
+              {quick.error ? <Text className="mt-2 text-center text-sm text-black">{(quick.error as Error).message}</Text> : null}
+            </GlowCard>
           ) : null}
 
+          <Text className="mt-2 text-xl font-bold text-tg-text">Tokens</Text>
           <Card className="py-1">
             {p.holdings.length === 0 ? (
               <View className="items-center gap-2 py-8">

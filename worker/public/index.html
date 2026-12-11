@@ -1,11 +1,11 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>TailGuard: pocket bodyguard for long-tail Solana tokens</title>
 <meta name="description" content="Rug alerts for the tokens in your Solana wallet, one-tap exit to USDC, QR risk scan. Android app.">
-<meta name="theme-color" content="#0A0B0D">
+<meta name="theme-color" content="#0B0B0D">
 <meta property="og:title" content="TailGuard: pocket bodyguard for long-tail Solana tokens">
 <meta property="og:description" content="Rug alerts for the tokens in your Solana wallet, exit to USDC in two taps, QR risk scan.">
-<meta property="og:image" content="/img/01-portfolio.webp">
-<link rel="icon" href="/icon.png"><link rel="stylesheet" href="/_style.css"></head>
+<meta property="og:image" content="/img/s-portfolio.webp">
+<link rel="icon" href="/icon.png"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="/_style.css"></head>
 <body>
 
 <svg width="0" height="0" style="position:absolute">
@@ -14,125 +14,204 @@
   <symbol id="i-swap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></symbol>
   <symbol id="i-scan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/></symbol>
   <symbol id="i-widget" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="18" height="7" rx="2"/></symbol>
+  <symbol id="i-drop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.7s-6 6.4-6 11a6 6 0 0 0 12 0c0-4.6-6-11-6-11z"/></symbol>
+  <symbol id="i-whale" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13c0 4 3.5 7 9 7 4.5 0 8-2.5 9-6l1-5-3 2-2-3v4c-2 1.5-5 2-8 1.5"/><circle cx="8" cy="14" r=".6" fill="currentColor"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.7 12.3 9.3-9.3M17 6l3 3M15 8l2 2"/></symbol>
+  <symbol id="i-trend" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 17-8.5-8.5-5 5L2 7"/><path d="M16 17h6v-6"/></symbol>
+  <symbol id="i-skull" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a8 8 0 0 0-5 14.2V19a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-2.8A8 8 0 0 0 12 2z"/><circle cx="9" cy="11" r="1.5"/><circle cx="15" cy="11" r="1.5"/></symbol>
   <symbol id="i-seeker" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></symbol>
-  <symbol id="i-skull" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a8 8 0 0 0-5 14.2V19a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-2.8A8 8 0 0 0 12 2z"/><circle cx="9" cy="11" r="1.5"/><circle cx="15" cy="11" r="1.5"/><path d="M10 20v2M14 20v2"/></symbol>
   <symbol id="i-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></symbol>
   <symbol id="i-code" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m8 12 3 3 5-6"/></symbol>
 </svg>
 
-<header class="nav"><div class="wrap">
+<header class="nav"><div class="bar">
   <a class="brand" href="/"><img src="/icon.png" alt="">TailGuard</a>
-  <nav><a href="#features">Features</a><a href="#screens">Screens</a><a href="#how">How it works</a><a href="https://github.com/heyyAzamat/tailguard">GitHub</a></nav>
+  <nav><a href="#how">How it works</a><a href="#features">Features</a><a href="#screens">Screens</a><a href="#faq">FAQ</a></nav>
   <a class="btn sm" href="https://github.com/heyyAzamat/tailguard/releases/latest">Get the APK</a>
 </div></header>
 
-<div class="hero"><div class="wrap">
-  <div class="orb"><div class="shield"><svg class="lime"><use href="#i-shield"/></svg></div></div>
-  <p class="hello muted">Hello, degen.</p>
-  <h1><span class="fade">Your pocket bodyguard for long-tail Solana tokens</span></h1>
-  <p class="sub muted">TailGuard watches the small caps in your wallet and pushes an alert the minute a rug signal shows up. Then it gets you out to USDC in two taps.</p>
-  <div class="cta">
-    <a class="btn" href="https://github.com/heyyAzamat/tailguard/releases/latest"><svg><use href="#i-down"/></svg>Download for Android</a>
-    <a class="btn ghost" href="https://github.com/heyyAzamat/tailguard"><svg><use href="#i-code"/></svg>Source code</a>
-  </div>
-  <p class="meta muted">Free APK · Android 8+ · Solana mainnet · works with any MWA wallet and Seeker</p>
-
-  <div class="show">
-    <div class="phone l"><img src="/img/02-token-score.webp" alt="" loading="lazy"></div>
-    <div class="phone r"><img src="/img/03-scan-fake-usdt.webp" alt="" loading="lazy"></div>
-    <div class="phone main"><img src="/img/01-portfolio.webp" alt="TailGuard portfolio screen with risk badges"></div>
-
-    <div class="float alert">
-      <div class="ico" style="color:var(--red)"><svg width="20" height="20"><use href="#i-skull"/></svg></div>
-      <div><div class="t">Liquidity drain on MOONKE</div><div class="s">Pool liquidity fell 41% in 5 min. Tap to exit to USDC.</div></div>
+<div class="hero"><div class="wrap grid">
+  <div>
+    <span class="eyebrow"><b>Live</b>Solana mainnet · Android · Seeker ready</span>
+    <h1>Rugs don't wait. <em>Neither do we.</em></h1>
+    <p class="sub">TailGuard watches the small caps in your wallet and pushes an alert the minute a rug signal shows up. Then it gets you out to USDC in two taps, with the price checked before you sign.</p>
+    <div class="cta">
+      <a class="btn" href="https://github.com/heyyAzamat/tailguard/releases/latest"><svg><use href="#i-down"/></svg>Download for Android</a>
+      <a class="btn ghost" href="https://github.com/heyyAzamat/tailguard"><svg><use href="#i-code"/></svg>Source code</a>
     </div>
-    <div class="float score">
-      <div class="row"><span class="t">TailGuard Score</span><span class="t" style="color:var(--amber)">55</span></div>
-      <div class="bar"><i style="width:55%"></i></div>
-      <div class="s" style="margin-top:8px">Mint authority active · top 10 hold 62%</div>
-    </div>
-    <div class="float quote">
-      <div class="row"><span class="t">Jupiter quote</span><span class="ok">−0.4%</span></div>
-      <div class="s">vs CoinGecko price. Warn at 3%, block at 10%.</div>
-    </div>
+    <div class="trust"><span><i></i>Data by CoinGecko &amp; GeckoTerminal</span><span><i></i>Swaps via Jupiter</span><span><i></i>Sign-in with Solana Mobile</span></div>
   </div>
 
-  <div class="stats">
-    <div><b>4</b><span>rug signals watched</span></div>
-    <div><b>60 s</b><span>guard check on Pro</span></div>
-    <div><b>2 taps</b><span>from alert to USDC</span></div>
-    <div><b>0</b><span>keys ever leave your wallet</span></div>
+  <div class="stage">
+    <div class="ring"></div>
+    <div class="orb"></div>
+    <div class="phone"><img src="/img/s-portfolio.webp" alt="TailGuard portfolio screen"></div>
+
+    <div class="glass push">
+      <div class="app"></div>
+      <div style="flex:1">
+        <div class="top"><span>TailGuard · rug alarm</span><span>now</span></div>
+        <div class="t">🚨 WIF liquidity −42%</div>
+        <div class="s">Top pool reserve fell from $5.64M to $3.27M in 10 min.</div>
+        <div class="acts"><span>Exit to USDC</span><span>Snooze 1h</span></div>
+      </div>
+    </div>
+    <div class="glass chip-score">
+      <div class="row"><span class="k">TailGuard Score</span><span class="k" style="color:var(--red)">High risk</span></div>
+      <div class="v" style="color:var(--red)">65<span class="k"> / 100</span></div>
+      <div class="bar"><i style="width:65%"></i></div>
+    </div>
+    <div class="glass chip-quote">
+      <div class="k">You receive (est.)</div>
+      <div class="v">99.87 <span class="k">USDC</span></div>
+      <span class="ok"><svg width="14" height="14"><use href="#i-check"/></svg>Matches CoinGecko price</span>
+    </div>
   </div>
 </div></div>
 
-<section id="features"><div class="wrap">
-  <p class="kicker">What it does</p>
-  <h2>Everything a long-tail holder needs. In one place.</h2>
-  <p class="lead muted">Built on CoinGecko and GeckoTerminal on-chain data, Jupiter for swaps and Solana Mobile for sign-in and signing.</p>
+<div class="marquee"><div class="track">
+  <span><svg><use href="#i-drop"/></svg>Liquidity drain</span><span><svg><use href="#i-whale"/></svg>Whale dump</span><span><svg><use href="#i-key"/></svg>Mint authority back</span><span><svg><use href="#i-trend"/></svg>Sharp price move</span><span><svg><use href="#i-skull"/></svg>Risk score jump</span><span><svg><use href="#i-scan"/></svg>Copycat ticker</span><span><svg><use href="#i-shield"/></svg>Honeypot flag</span>
+  <span><svg><use href="#i-drop"/></svg>Liquidity drain</span><span><svg><use href="#i-whale"/></svg>Whale dump</span><span><svg><use href="#i-key"/></svg>Mint authority back</span><span><svg><use href="#i-trend"/></svg>Sharp price move</span><span><svg><use href="#i-skull"/></svg>Risk score jump</span><span><svg><use href="#i-scan"/></svg>Copycat ticker</span><span><svg><use href="#i-shield"/></svg>Honeypot flag</span>
+</div></div>
 
+<section id="how"><div class="wrap">
+  <div class="head rv">
+    <div><p class="kicker">How it works</p><h2>See the risk. Get the alert. <span class="dim">Get out.</span></h2></div>
+    <p class="lead">Three steps between a rug signal and your money sitting safe in USDC.</p>
+  </div>
+  <div class="flow">
+    <div class="step red rv">
+      <span class="n">01 — SCORE</span>
+      <h3>Every token gets a score you can check</h3>
+      <p>Authorities, honeypot flags, holder concentration, liquidity and pool age, each with its raw value and source.</p>
+      <div class="ui"><div class="mini">
+        <div class="ringwrap">
+          <svg width="96" height="96" viewBox="0 0 96 96"><circle cx="48" cy="48" r="40" stroke="#2a2d33" stroke-width="10" fill="none"/><circle cx="48" cy="48" r="40" stroke="#FF3B5C" stroke-width="10" fill="none" stroke-linecap="round" stroke-dasharray="163 252" transform="rotate(-90 48 48)"/><text x="48" y="55" text-anchor="middle" fill="#FF3B5C" font-family="Inter Tight,Inter,sans-serif" font-weight="800" font-size="26">65</text></svg>
+          <div><div style="font:700 17px/1.2 var(--display)">Fake “USDT”</div><div class="k">copies a famous ticker</div></div>
+        </div>
+        <div style="margin-top:14px">
+          <div class="factor"><span class="dot" style="background:var(--red)">!</span>Not the real USDT<span class="pts" style="color:var(--red)">+40</span></div>
+          <div class="factor"><span class="dot" style="background:var(--amber)">!</span>Low GT Score (32/100)<span class="pts" style="color:var(--amber)">+10</span></div>
+          <div class="factor"><span class="dot" style="background:var(--lime)">✓</span>Pool age 309 days<span class="pts muted">0</span></div>
+        </div>
+      </div></div>
+    </div>
+    <div class="step rv">
+      <span class="n">02 — GUARD</span>
+      <h3>A push the minute something breaks</h3>
+      <p>Set a guard once. Our server checks it around the clock, and critical alerts can get through Do Not Disturb.</p>
+      <div class="ui"><div class="k" style="margin-bottom:10px">Example alerts</div><div class="mini" style="display:grid;gap:10px">
+        <div style="display:flex;gap:12px;align-items:flex-start;padding:14px;border-radius:18px;background:#17181b">
+          <div style="flex:none;width:36px;height:36px;border-radius:10px;background:#0B0B0D url('/icon.png') center/cover"></div>
+          <div><div style="font-weight:600;font-size:14px">🚨 WIF liquidity −42%</div><div class="k">Tap to exit to USDC</div></div>
+        </div>
+        <div style="display:flex;gap:12px;align-items:flex-start;padding:14px;border-radius:18px;background:#17181b;opacity:.7">
+          <div style="flex:none;width:36px;height:36px;border-radius:10px;background:#0B0B0D url('/icon.png') center/cover"></div>
+          <div><div style="font-weight:600;font-size:14px">🐋 Whale sold $48k of BONK</div><div class="k">5 min ago</div></div>
+        </div>
+        <div class="chips" style="margin-top:6px"><span class="chip on">liquidity_drain</span><span class="chip on">whale_sell</span><span class="chip">price_move</span><span class="chip">risk_jump</span></div>
+      </div></div>
+    </div>
+    <div class="step lime rv">
+      <span class="n">03 — EXIT</span>
+      <h3>Out to USDC in two taps</h3>
+      <p>The Jupiter quote is checked against the CoinGecko price: a warning above 3%, blocked above 10%.</p>
+      <div class="ui"><div class="mini">
+        <div class="k">You receive (est.)</div>
+        <div class="big">99.87 <small>USDC</small></div>
+        <div class="lines">
+          <div><span class="muted">Route</span><b>Whirlpool → BisonFi</b></div>
+          <div><span class="muted">Price impact</span><b>0.28%</b></div>
+          <div><span class="muted">Deviation vs CoinGecko</span><b>0.13%</b></div>
+        </div>
+        <div class="verdict"><svg width="18" height="18"><use href="#i-check"/></svg>Quote matches CoinGecko price</div>
+      </div></div>
+    </div>
+  </div>
+</div></section>
+
+<section id="features"><div class="wrap">
+  <div class="head rv">
+    <div><p class="kicker">Features</p><h2>Built for the tokens <span class="dim">nobody else watches.</span></h2></div>
+    <p class="lead">Long-tail tokens move fast and quietly. TailGuard is made for exactly those.</p>
+  </div>
   <div class="bento">
-    <div class="card c4 glow">
-      <div class="icon lime"><svg><use href="#i-bell"/></svg></div>
-      <h3>Guards that push, not dashboards you forget</h3>
-      <p>Set a guard on any token. Our server checks it around the clock and sends a push the moment it fires. Critical alerts use a max-importance channel that can get through Do Not Disturb.</p>
-      <div class="chips"><span class="chip on">liquidity_drain</span><span class="chip on">whale_sell</span><span class="chip">price_move</span><span class="chip">risk_jump</span></div>
+    <div class="card c7 glow rv">
+      <div class="ico"><svg><use href="#i-shield"/></svg></div>
+      <h3>Guard my whole bag, in one tap</h3>
+      <p>Liquidity-drain and −25% guards on every token worth $5 or more. Checked every 5 minutes on Free and every minute on Pro.</p>
+      <div class="chips"><span class="chip on">25 guards on Pro</span><span class="chip">60 s checks</span><span class="chip">Rug alarm channel</span></div>
     </div>
-    <div class="card c2 limey">
-      <div class="icon"><svg><use href="#i-swap"/></svg></div>
-      <h3>Exit in two taps</h3>
-      <p>Tap the alert, review the route, sign. Panic Exit sells every red token with one wallet confirmation.</p>
-      <div class="big">2</div><p>taps to USDC</p>
+    <div class="card c5 limey rv">
+      <div class="ico"><svg><use href="#i-swap"/></svg></div>
+      <h3>Panic Exit</h3>
+      <p>Sell every red token to USDC with a single wallet confirmation.</p>
+      <div class="stat">1 tap</div>
     </div>
-    <div class="card c3">
-      <div class="icon lime"><svg><use href="#i-shield"/></svg></div>
-      <h3>A score you can check</h3>
-      <p>Every factor is shown with its raw value and source: authorities, honeypot flags, holder concentration, liquidity, pool age. The TailGuard Score is our own metric, never passed off as a CoinGecko field.</p>
-    </div>
-    <div class="card c3">
-      <div class="icon lime"><svg><use href="#i-scan"/></svg></div>
+    <div class="card c5 rv">
+      <div class="ico"><svg><use href="#i-scan"/></svg></div>
       <h3>Scan before you buy</h3>
-      <p>Point the camera at a token QR or paste an address. Copycat tickers spelled with look-alike letters are caught.</p>
+      <p>Point the camera at a token QR or paste a link. Look-alike tickers get caught.</p>
       <span class="copy mono">ՍSDΤ = Armenian Ս + Greek Τ → flagged red</span>
     </div>
-    <div class="card c2">
-      <div class="icon lime"><svg><use href="#i-widget"/></svg></div>
+    <div class="card c7 rv">
+      <div class="ico"><svg><use href="#i-skull"/></svg></div>
+      <h3>Honest portfolio totals</h3>
+      <p>Scam airdrops worth more than their whole liquidity are marked unsellable and left out of your balance, so a fake “$185M ETH” never inflates it. Realized and unrealized PnL from CoinGecko on-chain data.</p>
+    </div>
+    <div class="card c6 rv">
+      <div class="ico"><svg><use href="#i-widget"/></svg></div>
       <h3>Home-screen widget</h3>
       <p>Portfolio value, 24h change and how many tokens are red, without opening the app.</p>
     </div>
-    <div class="card c4">
-      <div class="icon lime"><svg><use href="#i-seeker"/></svg></div>
-      <h3>Made for Seeker</h3>
-      <p>Seeker Connect for sign-in and signing, with Mobile Wallet Adapter as the fallback on any Android phone. Seeker Genesis Token holders get Pro free. Pro can be paid in SKR. <span class="mono">.skr</span> names are shown instead of addresses.</p>
-      <div class="chips"><span class="chip on">Seeker Connect</span><span class="chip">MWA</span><span class="chip">Sign-In With Solana</span><span class="chip">SGT</span><span class="chip">SKR</span><span class="chip">.skr</span></div>
+    <div class="card c6 rv">
+      <div class="ico"><svg><use href="#i-key"/></svg></div>
+      <h3>Your keys stay yours</h3>
+      <p>Sign-In With Solana is a signature, not a transaction. Every swap is signed inside your own wallet. TailGuard never holds funds.</p>
     </div>
   </div>
 </div></section>
 
 <section id="screens"><div class="wrap">
-  <p class="kicker">Screens</p>
-  <h2>See it in action.</h2>
-  <p class="lead muted">Real mainnet data from a sample wallet. Swipe to see more.</p>
-  <div class="strip">
-    <div class="shot"><div class="phone"><img src="/img/01-portfolio.webp" alt="Portfolio" loading="lazy"></div><p>Portfolio with a score on every token</p></div>
-    <div class="shot"><div class="phone"><img src="/img/02-token-score.webp" alt="Token score" loading="lazy"></div><p>Score breakdown, chart, holders</p></div>
-    <div class="shot"><div class="phone"><img src="/img/03-scan-fake-usdt.webp" alt="Scan" loading="lazy"></div><p>Scan catches a fake USDT</p></div>
-    <div class="shot"><div class="phone"><img src="/img/04-pro.webp" alt="Pro" loading="lazy"></div><p>Pro: free with SGT, or pay in SKR</p></div>
+  <div class="head rv">
+    <div><p class="kicker">Screens</p><h2>Clean, dark, <span class="dim">fast to read.</span></h2></div>
+    <p class="lead">Real mainnet data from a sample wallet. Swipe to see more.</p>
+  </div>
+  <div class="rail">
+    <div class="shot"><div class="phone"><img src="/img/s-onboarding.webp" alt="Onboarding" loading="lazy"></div><p>Sign in with your wallet</p></div>
+    <div class="shot"><div class="phone"><img src="/img/s-portfolio.webp" alt="Portfolio" loading="lazy"></div><p>Portfolio with risk at a glance</p></div>
+    <div class="shot"><div class="phone"><img src="/img/s-token.webp" alt="Token score" loading="lazy"></div><p>Score breakdown, chart, holders</p></div>
+    <div class="shot"><div class="phone"><img src="/img/s-exit.webp" alt="Exit" loading="lazy"></div><p>Price-checked exit to USDC</p></div>
+    <div class="shot"><div class="phone"><img src="/img/s-guards.webp" alt="Guards" loading="lazy"></div><p>Guards and Pro upgrade</p></div>
+    <div class="shot"><div class="phone"><img src="/img/s-me.webp" alt="Profile" loading="lazy"></div><p>Your plan and settings</p></div>
   </div>
 </div></section>
 
-<section id="how"><div class="wrap">
-  <p class="kicker">How it works</p>
-  <h2>Set up in a minute.</h2>
-  <p class="lead muted">No seed phrase, no fee to sign in. Signing always happens inside your wallet.</p>
-  <div class="steps">
-    <div class="step"><h3>Connect your wallet</h3><p>Sign in with Solana through your wallet app or Seeker Connect. It's a signature, not a transaction.</p></div>
-    <div class="step"><h3>See what's risky</h3><p>Every token in your wallet gets a colored score. Red ones float to the top.</p></div>
-    <div class="step"><h3>Set a guard, then relax</h3><p>Pick a signal and a threshold. When it fires, you get a push and a ready-to-sign exit.</p></div>
+<section><div class="wrap">
+  <div class="seeker rv">
+    <div>
+      <p class="kicker">Made for Seeker</p>
+      <h2>Own a Seeker? Pro is free.</h2>
+      <p>Seeker Genesis Token holders get Pro at no cost, checked on-chain. Everyone else can pay in SKR, priced live by CoinGecko. Seeker Connect for sign-in, <span class="mono">.skr</span> names instead of addresses.</p>
+      <div class="chips"><span class="chip">Seeker Connect</span><span class="chip">Mobile Wallet Adapter</span><span class="chip">Sign-In With Solana</span><span class="chip">SGT</span><span class="chip">SKR</span><span class="chip">.skr</span></div>
+    </div>
+    <div class="shot"><div class="phone"><img src="/img/s-pro.webp" alt="TailGuard Pro" loading="lazy"></div></div>
+  </div>
+</div></section>
+
+<section id="faq"><div class="wrap">
+  <div class="head rv"><div><p class="kicker">FAQ</p><h2>Questions, answered.</h2></div></div>
+  <div class="faq">
+    <details class="rv"><summary>Can TailGuard move my funds?</summary><p>No. TailGuard never sees your seed phrase or private keys. Every swap is built as a transaction your wallet shows you in full before you sign.</p></details>
+    <details class="rv"><summary>Where does the data come from?</summary><p>Market and on-chain data come from the CoinGecko Pro API and GeckoTerminal. Swap routes come from Jupiter. The TailGuard Score is our own metric computed from that data.</p></details>
+    <details class="rv"><summary>Do I need a Seeker?</summary><p>No. TailGuard works on any Android 8+ phone with a Mobile Wallet Adapter wallet. On Seeker you also get Seeker Connect and free Pro with a Genesis Token.</p></details>
+    <details class="rv"><summary>What if my wallet is empty?</summary><p>Tap “Watch sample wallet” to explore real mainnet holdings, or send yourself a test alert from the Guards tab to see the whole alert-to-exit flow.</p></details>
   </div>
 
-  <div class="final">
+  <div class="final rv">
     <h2>Stop finding out from the chart.</h2>
-    <p class="muted">Get the alert first. TailGuard is free to try, and the APK is on GitHub.</p>
+    <p>Get the alert first. TailGuard is free to try and the APK is on GitHub.</p>
     <div class="cta">
       <a class="btn" href="https://github.com/heyyAzamat/tailguard/releases/latest"><svg><use href="#i-down"/></svg>Download for Android</a>
       <a class="btn ghost" href="https://github.com/heyyAzamat/tailguard"><svg><use href="#i-code"/></svg>Source code</a>
@@ -141,8 +220,13 @@
 </div></section>
 
 <footer class="site"><div class="wrap">
-  <div>Data provided by <a href="https://www.coingecko.com/en/api?utm_source=tailguard&amp;utm_medium=referral">CoinGecko</a> · On-chain data by <a href="https://www.geckoterminal.com/?utm_source=tailguard&amp;utm_medium=referral">GeckoTerminal</a><br>Built for the Long Tail Hackathon, Seeker Mobile Apps track.</div>
-  <div><a href="/privacy">Privacy policy</a> · <a href="/terms">Terms</a> · <a href="https://github.com/heyyAzamat/tailguard">GitHub</a></div>
+  <a class="brand" href="/"><img src="/icon.png" alt="">TailGuard</a>
+  <div>Data provided by <a href="https://www.coingecko.com/en/api?utm_source=tailguard&amp;utm_medium=referral">CoinGecko</a> · On-chain data by <a href="https://www.geckoterminal.com/?utm_source=tailguard&amp;utm_medium=referral">GeckoTerminal</a> · Built for the Long Tail Hackathon</div>
+  <div><a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="https://github.com/heyyAzamat/tailguard">GitHub</a></div>
 </div></footer>
 
+<script>
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target) } }), { threshold: 0.12 });
+  document.querySelectorAll('.rv').forEach((el) => io.observe(el));
+</script>
 </body></html>

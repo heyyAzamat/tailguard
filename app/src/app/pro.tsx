@@ -6,7 +6,7 @@ import { useState } from 'react'
 import { Text, View } from 'react-native'
 
 import { Attribution } from '@/components/risk'
-import { Btn, C, Card, Chip, Divider, Label, Loading, Muted, Row, Screen } from '@/components/ui'
+import { Btn, C, Card, Chip, GlowCard, GlowOrb, Loading, Muted, Row, Screen } from '@/components/ui'
 import { api, ApiRequestError } from '@/lib/api'
 import { useMe } from '@/lib/session'
 import { confirmSignatures } from '@/lib/tx'
@@ -61,7 +61,7 @@ export default function Pro() {
     return (
       <Screen padTop={false}>
         <View className="items-center gap-3 py-10">
-          <Ionicons name="shield-checkmark" size={64} color={C.lime} />
+          <GlowOrb size={140} icon="sparkles" />
           <Text className="text-2xl font-bold text-tg-text">{tier === 'genesis' ? 'Seeker Genesis unlocked' : 'You are Pro'}</Text>
           <Muted className="text-center">25 guards · 60 s checks · rug alarm</Muted>
         </View>
@@ -74,38 +74,47 @@ export default function Pro() {
 
   return (
     <Screen padTop={false}>
-      <Card className="gap-3">
-        {PERKS.map(([icon, text]) => (
-          <Row key={text} className="gap-3">
-            <Ionicons name={icon} size={20} color={C.lime} />
-            <Text className="text-tg-text">{text}</Text>
-          </Row>
-        ))}
-      </Card>
+      <View className="items-center">
+        <GlowOrb size={130} icon="rocket" />
+        <Text className="-mt-2 text-3xl font-bold text-tg-text">TailGuard Pro</Text>
+        <Muted className="mt-1 text-[15px]">More guards, faster checks, louder alarms.</Muted>
+      </View>
 
-      <Card className="gap-3 border-tg-lime/50">
+      <View className="flex-row flex-wrap gap-3">
+        {PERKS.map(([icon, text]) => (
+          <View key={text} style={{ width: '47%', flexGrow: 1 }} className="gap-3 rounded-3xl bg-tg-card p-4">
+            <View className="h-10 w-10 items-center justify-center rounded-full bg-tg-lime/15">
+              <Ionicons name={icon} size={20} color={C.lime} />
+            </View>
+            <Text className="text-[15px] font-semibold text-tg-text">{text}</Text>
+          </View>
+        ))}
+      </View>
+
+      <GlowCard strong>
         <Row className="gap-3">
-          <Ionicons name="phone-portrait" size={24} color={C.lime} />
+          <View className="h-12 w-12 items-center justify-center rounded-full bg-black/15">
+            <Ionicons name="phone-portrait" size={24} color="#000" />
+          </View>
           <View className="flex-1">
-            <Text className="text-base font-bold text-tg-text">Own a Seeker? It&apos;s free.</Text>
-            <Muted>We check your Seeker Genesis Token on-chain. One device = one account.</Muted>
+            <Text className="text-lg font-bold text-black">Own a Seeker? It&apos;s free.</Text>
+            <Text className="text-sm text-black/70">We check your Seeker Genesis Token on-chain. One device = one account.</Text>
           </View>
         </Row>
-        <Btn variant="ghost" icon="key" loading={sgt.isPending} onPress={() => sgt.mutate()}>
+        <Btn className="mt-4" variant="dark" icon="key" loading={sgt.isPending} onPress={() => sgt.mutate()}>
           Verify Seeker Genesis Token
         </Btn>
-        {sgt.data && !sgt.data.ok ? <Muted className="text-center">No Seeker Genesis Token in this wallet.</Muted> : null}
+        {sgt.data && !sgt.data.ok ? <Text className="mt-2 text-center text-black/70">No Seeker Genesis Token in this wallet.</Text> : null}
         {sgt.error ? (
-          <Text className="text-center text-sm text-tg-red">
+          <Text className="mt-2 text-center text-sm text-black">
             {sgt.error instanceof ApiRequestError && sgt.error.code === 'conflict'
               ? 'This Genesis Token is already linked to another wallet.'
               : (sgt.error as Error).message}
           </Text>
         ) : null}
-      </Card>
+      </GlowCard>
 
-      <Divider />
-      <Label>Or pay 30 days</Label>
+      <Text className="mt-2 text-xl font-bold text-tg-text">Or pay for 30 days</Text>
       {quote.isLoading ? <Loading /> : null}
       {quote.data ? (
         <Card className="gap-3">
@@ -118,7 +127,7 @@ export default function Pro() {
           </Row>
           {opt ? (
             <View>
-              <Text className="text-4xl font-black text-tg-text">
+              <Text className="text-[40px] font-bold tracking-tight text-tg-text">
                 {opt.uiAmount.toLocaleString('en-US', { maximumFractionDigits: opt.symbol === 'USDC' ? 2 : 2 })} {opt.symbol}
               </Text>
               <Muted>
@@ -126,7 +135,7 @@ export default function Pro() {
               </Muted>
             </View>
           ) : null}
-          <Btn icon="card" loading={phase === 'paying'} onPress={() => void pay()}>
+          <Btn variant="lime" icon="card" loading={phase === 'paying'} onPress={() => void pay()}>
             {`Pay with ${pick}`}
           </Btn>
           {phase === 'done' ? <Text className="text-center text-tg-lime">Payment confirmed — Pro is on!</Text> : null}

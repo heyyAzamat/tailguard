@@ -4,7 +4,7 @@ import { router } from 'expo-router'
 import { Pressable, Text, View } from 'react-native'
 
 import { GUARD_ICON } from '@/components/guard-text'
-import { Btn, C, Card, Empty, ErrorState, H1, Loading, Muted, Row, Screen } from '@/components/ui'
+import { Btn, C, Empty, ErrorState, GlowCard, H1, Loading, Muted, Row, Screen } from '@/components/ui'
 import { api } from '@/lib/api'
 import { ago } from '@/lib/format'
 import { useActiveWallet } from '@/lib/session'
@@ -26,7 +26,12 @@ export default function Alerts() {
 
   return (
     <Screen refreshing={q.isRefetching} onRefresh={() => void q.refetch()}>
-      <H1>Alerts</H1>
+      <Row className="justify-between">
+        <H1>Alerts</H1>
+        {q.data ? (
+          <Text className="rounded-full bg-tg-card px-4 py-2 text-sm font-semibold text-tg-text">{q.data.events.length} total</Text>
+        ) : null}
+      </Row>
       {q.isLoading ? <Loading /> : null}
       {q.error ? <ErrorState message={(q.error as Error).message} onRetry={() => void q.refetch()} /> : null}
       {q.data && q.data.events.length === 0 ? (
@@ -34,19 +39,28 @@ export default function Alerts() {
       ) : null}
       {q.data?.events.map((e) => (
         <Pressable key={e.id} onPress={() => router.push({ pathname: '/exit/[mint]', params: { mint: e.mint, reason: e.type } })}>
-          <Card className="gap-1" style={{ borderLeftWidth: 4, borderLeftColor: SEV[e.severity] }}>
-            <Row className="gap-2">
-              <Ionicons name={GUARD_ICON[e.type]} size={18} color={SEV[e.severity]} />
-              <Text numberOfLines={1} className="flex-1 font-bold text-tg-text">
-                {e.title}
-              </Text>
-              <Muted className="text-xs">{ago(e.firedAt)}</Muted>
+          <GlowCard color={SEV[e.severity]}>
+            <Row className="items-start gap-3">
+              <View className="h-12 w-12 items-center justify-center rounded-full" style={{ backgroundColor: `${SEV[e.severity]}26` }}>
+                <Ionicons name={GUARD_ICON[e.type]} size={22} color={SEV[e.severity]} />
+              </View>
+              <View className="flex-1 gap-1">
+                <Row className="gap-2">
+                  <Text numberOfLines={1} className="flex-1 text-base font-bold text-tg-text">
+                    {e.title}
+                  </Text>
+                  <Muted className="text-xs">{ago(e.firedAt)}</Muted>
+                </Row>
+                <Muted>{e.body}</Muted>
+              </View>
             </Row>
-            <Muted>{e.body}</Muted>
-            <View className="flex-row justify-end">
-              <Text className="text-xs font-semibold text-tg-red">Exit →</Text>
+            <View className="mt-3 flex-row justify-end">
+              <View className="flex-row items-center gap-1 rounded-full bg-white px-4 py-2">
+                <Ionicons name="flash" size={14} color="#000" />
+                <Text className="text-sm font-semibold text-black">Exit to USDC</Text>
+              </View>
             </View>
-          </Card>
+          </GlowCard>
         </Pressable>
       ))}
     </Screen>

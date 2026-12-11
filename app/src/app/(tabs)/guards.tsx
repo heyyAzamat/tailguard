@@ -5,7 +5,7 @@ import { Pressable, Switch, Text, View } from 'react-native'
 
 import { GUARD_ICON, guardHint, guardTitle } from '@/components/guard-text'
 import { TokenAvatar } from '@/components/risk'
-import { Btn, C, Card, Divider, Empty, ErrorState, H1, Loading, Muted, Row, Screen } from '@/components/ui'
+import { Btn, C, Card, Divider, Empty, ErrorState, GlowCard, H1, Loading, Muted, Row, Screen } from '@/components/ui'
 import { api } from '@/lib/api'
 import { ago } from '@/lib/format'
 import { useActiveWallet, useMe } from '@/lib/session'
@@ -52,21 +52,25 @@ export default function Guards() {
     <Screen refreshing={q.isRefetching} onRefresh={() => void q.refetch()}>
       <Row className="justify-between">
         <H1>Guards</H1>
-        <Text className="text-sm font-semibold text-tg-muted">
+        <Text className="rounded-full bg-tg-card px-4 py-2 text-sm font-semibold text-tg-text">
           {guards.length}/{limit} · every {me.data ? (me.data.checkIntervalSec >= 60 ? `${me.data.checkIntervalSec / 60} min` : `${me.data.checkIntervalSec}s`) : '…'}
         </Text>
       </Row>
 
       {me.data?.tier === 'free' ? (
         <Pressable onPress={() => router.push('/pro')}>
-          <Card className="flex-row items-center gap-3 border-tg-lime/40">
-            <Ionicons name="rocket" size={22} color={C.lime} />
-            <View className="flex-1">
-              <Text className="font-bold text-tg-text">25 guards, checks every minute</Text>
-              <Muted>Free for Seeker Genesis holders · or $3 in SKR</Muted>
-            </View>
-            <Ionicons name="chevron-forward" size={18} color={C.muted} />
-          </Card>
+          <GlowCard strong>
+            <Row className="gap-4">
+              <View className="h-16 w-16 items-center justify-center rounded-full bg-black/15">
+                <Ionicons name="rocket" size={30} color="#000" />
+              </View>
+              <View className="flex-1">
+                <Text className="text-lg font-bold text-black">25 guards, checks every minute</Text>
+                <Text className="mt-0.5 text-sm text-black/70">Free for Seeker Genesis holders · or $3 in SKR</Text>
+              </View>
+              <Ionicons name="chevron-forward" size={20} color="#000" />
+            </Row>
+          </GlowCard>
         </Pressable>
       ) : null}
 
